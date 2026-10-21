@@ -1,6 +1,6 @@
 # Spec: Scientific AI Research Roadmap
 
-**Status:** proposed, not approved, not implemented. **Hard gate:** no model, data, split, preprocessing, training, checkpoint-selection, or clustering behavior changes until the user reviews and approves this map/spec. The only deliverables in this turn are this spec, the capability map, and the research report. No source code or frozen JOIV artifact has been changed.
+**Status:** user authorized proceeding as far as possible without a fresh cohort. The read-only split-audit command and its tests are implemented on `research/scientific-ai-roadmap`. **Hard gate:** do not relabel/regenerate the frozen split or change model, preprocessing, training, checkpoint selection, or clustering behavior under this authorization. New results using the available cohort are exploratory, not independent confirmation. No frozen JOIV artifact may be changed.
 
 ## Objective
 
@@ -10,7 +10,7 @@ The user of the work is the research team preparing reproducible histopathology 
 
 ## Scope and scientific hypotheses
 
-1. **Evaluation integrity (required):** a new validation role must be separated from the test role, and group identity must map to the true independent biological sample across all slides, magnifications, and fields. Because historical test data influenced checkpoint selection, do not call that cohort untouched confirmation; reserve an unexposed specimen holdout or independent cohort for confirmatory claims. The historical parser-based split remains unchanged.
+1. **Evaluation integrity (required):** group identity must map to the true independent biological sample across all slides, magnifications, and fields. Because historical test data influenced checkpoint selection and no fresh cohort is available, the existing cohort can support only exploratory reanalysis, not independent confirmation. The authorized first slice reports possible filename-derived cross-magnification overlap; it does not assert biological identity, relabel or regenerate splits, or alter the historical parser-based split.
 2. **Frozen feature baseline (first modeling experiment):** one pathology-pretrained frozen encoder may provide useful morphology features compared with existing DAE/ImageNet features, but supervised transfer results do not guarantee better unsupervised liver clusters.
 3. **Clustering/stability (required evaluation layer):** internal scores alone do not establish biological meaning; clusterer initialization, model seed, specimen resampling, biological labels, acquisition confounds, and blinded morphology review are separate evidence dimensions.
 4. **Scale (conditional):** nominal-magnification conditioning can be studied with current PNGs, but physically matched or same-field cross-scale claims require calibrated source imagery and verified pairing.
@@ -100,11 +100,11 @@ The final contract must also capture a pinned checkpoint/hash, feature layer/poo
 
 ### Ask first
 
-- Any source-image access, new split, ID mapping, preprocessing/normalization change, training objective, checkpoint selection, cluster-selection rule, or additional model/data output.
+- Any source-image access beyond existing local files, new or relabeled split, biological ID mapping, preprocessing/normalization change, training objective, checkpoint selection, cluster-selection rule, or additional model/data output. The user has authorized only a read-only candidate-overlap audit without changing split assignments.
 - Any new dependency, model download, gated model access, storage/sharing of weights or derived vectors, GPU allocation, external cohort, or pathologist time.
-- Any change to the active CLI, public API, default DAE, existing tests, CI configuration, or frozen evidence.
+- Any change to default DAE/model behavior, CI configuration, or frozen evidence. A read-only audit subcommand and its tests are within the user's current authorization.
 - Any numerical advancement threshold, minimum independent specimens per cluster, non-inferiority margin, or treatment/diet primary endpoint; set these with the biology/statistics stakeholders before test labels are used.
-- Running Harness² tasks that could write source/model/data outputs. Until approval, only this documentation work is permitted.
+- Running Harness² tasks outside the read-only audit scope, or accepting any candidate that changes model/data/split behavior. For the authorized audit task, inspect the isolated diff and verify it does not rewrite source CSVs or frozen outputs.
 
 ### Never
 
@@ -135,14 +135,15 @@ No universal published AMI, silhouette, stability, or minimum cluster-size cutof
 
 | Phase | Capability | Deliverable | Gate to continue |
 |---|---|---|---|
-| 0 | Review | User approves capability boundaries, split/validation policy, data access, and this spec. Resolve open questions below. | **No source/model/data changes before this gate.** |
-| 1 | `split-evaluation-integrity` | Provenance audit; separate versioned research split with validation; tests protecting frozen outputs and biological grouping. | Data owner confirms sample/animal mapping; tests prove group separation and test isolation. |
+| 0 | Review | User confirms no fresh cohort is available and authorizes proceeding as far as possible. | **Approved scope:** read-only candidate-overlap audit only; no split relabeling or behavior changes. |
+| 1a | `split-evaluation-integrity` audit | **Done.** `histodae data audit-hepar-split` reports exact parsed-ID overlap separately from possible cross-magnification parent-key overlap; it does not rewrite input CSVs or assign a split. Synthetic tests cover both overlap classes, missing columns, and input checksums. | `make check` passes. Current CSVs: 0 exact parsed-ID collisions; 30 possible candidate-parent keys. This is not confirmed biological identity. |
+| 1b | New split / confirmation | Not available under the current constraint. No fresh cohort is available, and historical test data influenced checkpoint selection. | Treat all same-cohort reruns as exploratory; do not claim confirmation or an untouched test result. |
 | 2 | `pretrained-feature-cache` | Fake-encoder contract and existing ImageNet baseline plumbing; one licensed pathology encoder smoke test; feature/cache manifest. | Access/terms confirmed; input scale and preprocessing declared; row alignment and cluster intake pass. |
 | 3 | `clustering-stability-benchmark` | Fixed-K post-hoc grid plus separate variable-K results; specimen-level stability/permutation/confound diagnostics. | No advancement based on internal score alone; biology/statistics gate and review criteria set in advance. |
 | 4 | `multiscale-data-training` | Nominal-scale conditioning only if useful; paired physical multiscale fusion/consistency only if raw WSI/MPP/registration are verified. | Correct data prerequisites and same-specimen split; matched sample counts/controls; held-out evaluation plan. |
 | P | `physics-surrogate-benchmark` | Independent Darcy solver/data and POD/U-Net/FNO benchmark; later one PINO or multifidelity arm if justified. | Solver and data version pinned; ID/OOD sets and physical acceptance metrics are preregistered. |
 
-After approval, Harness² should be used in narrow increments: inspect existing project memory/library; run one `harness2_recursion` (`k=1`, sandbox enabled, MCP access disabled unless approved) per independently testable capability; use `make check` and contract tests as verifiers, not fixed-test biology labels; inspect the isolated worktree/diff and outputs; then accept or discard only after human review. Example MCP invocation shape (illustrative; **do not run before approval**):
+For any further implementation, Harness² should be used in narrow increments: inspect existing project memory/library; run one `harness2_recursion` (`k=1`, sandbox enabled, MCP access disabled unless approved) per independently testable capability; use `make check` and contract tests as verifiers, not fixed-test biology labels; inspect the isolated worktree/diff and outputs. Example MCP invocation shape (illustrative):
 
 ```json
 {
@@ -157,7 +158,7 @@ After approval, Harness² should be used in narrow increments: inspect existing 
 }
 ```
 
-This is an invocation payload for the Harness² MCP tool, not a shell command. After it returns an isolated candidate, inspect the candidate and only call `harness2_finish` with `action="accept"` after explicit approval; otherwise discard it. The Propose–Probe–Compose selector can rank candidates but is not a scientific oracle. The user has not approved Harness² runs or implementation in this turn.
+This is an invocation payload for the Harness² MCP tool, not a shell command. After it returns an isolated candidate, inspect the candidate and only call `harness2_finish` with `action="accept"` after review; otherwise discard it. The Propose–Probe–Compose selector can rank candidates but is not a scientific oracle. A Harness² run was used to implement the audit-only slice; its winning worktree and test results were reviewed before application.
 
 ## Open questions
 
@@ -169,6 +170,8 @@ This is an invocation payload for the Harness² MCP tool, not a shell command. A
 6. Which Darcy data generator/solver/version and coefficient-regime shift should be used, and should physics dependencies be isolated in an optional environment?
 7. What predeclared cluster-support floor, stability/biology non-inferiority margin, and validation advancement threshold will stakeholders accept?
 
-## Approval gate
+## Current boundary and next gate
 
-**This is a proposed specification, not an approved experiment. Stop here.** The next action is user review of the report, capability map, open questions, and phase gates. Do not modify model/data behavior, source code, splits, config defaults, or frozen evidence until the user explicitly approves the plan and resolves the blocking data/protocol questions.
+The user has authorized the audit-only slice and stated that no fresh validation cohort is available. The audit is complete. **Do not infer specimen identity from the 30 parent-key candidates, regenerate/relabel the historical split, or describe any same-cohort result as confirmation.**
+
+Further work is limited to analyses that can be clearly labeled exploratory on the existing cohort and do not alter the frozen JOIV evidence. New feature/model training, a different split assignment, or changes to checkpoint/evaluation behavior require an explicitly reviewed next-step plan. A confirmatory biological claim remains blocked until an independent holdout/cohort and the sample-identity mapping are established.

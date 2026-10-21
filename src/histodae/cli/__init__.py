@@ -125,5 +125,19 @@ def data_pannuke(ctx: click.Context, args: tuple[str, ...]) -> None:
     ctx.exit(main(list(args)) or 0)
 
 
+@data_group.command(
+    "audit-hepar-split",
+    help="Audit Hepar train/test split for specimen leakage (read-only).",
+    add_help_option=False,
+    context_settings=_PASS_THROUGH,
+)
+@click.argument("args", nargs=-1, type=click.UNPROCESSED)
+@click.pass_context
+def data_audit_hepar_split(ctx: click.Context, args: tuple[str, ...]) -> None:
+    from .audit_hepar_split import main
+
+    ctx.exit(main(list(args)) or 0)
+
+
 if __name__ == "__main__":  # pragma: no cover
     cli()

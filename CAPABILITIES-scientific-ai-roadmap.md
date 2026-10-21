@@ -1,6 +1,6 @@
 # Capability Map: Scientific AI Research Roadmap
 
-**Status:** proposed for review; no implementation or model/data behavior changes are approved by this map.
+**Status:** the user authorized proceeding without a fresh cohort. The read-only split-audit slice below is implemented; model/data behavior and split assignments remain unchanged. Later capabilities remain gated on their stated data, licensing, and scientific criteria.
 
 | Module id | Responsibility | Depends on | Independently testable output |
 |---|---|---|---|
@@ -9,6 +9,12 @@
 | `clustering-stability-benchmark` | Extend post-hoc algorithm/normalization comparisons; distinguish fixed-K comparison from variable-K discovery; quantify cluster sizes, stability, nuisance associations, specimen-level uncertainty, and confound-aware biological association. | `split-evaluation-integrity`; existing or cached embeddings. `pretrained-feature-cache` is an optional embedding producer, not a hard architectural dependency. | Deterministic synthetic tests; stable tile/specimen keyed assignments; tests for initialization variance, noise/missing assignments, specimen bootstrap/permutation, and unchanged frozen outputs. |
 | `multiscale-data-training` | Add scale-conditioned, paired-view, fusion, or consistency experiments only with correct physical scale and sample grouping; keep nominal magnification distinct from calibrated MPP and field of view. | `split-evaluation-integrity`; data-owner confirmation of biological IDs; WSI/MPP/coordinates/registration for any same-field claim. Nominal-scale ablation is a separate, lower-evidence variant. | Metadata/pair validation tests; no cross-split paired fields; one-scale/fusion controls with identical sample sets; outputs label claims as nominal scale, physical scale, or verified paired field. |
 | `physics-surrogate-benchmark` | Build a separate 2-D Darcy coefficient-to-solution benchmark with solver reference, POD, U-Net, and FNO; evaluate in-distribution, coefficient-regime shift, data efficiency, residual/flux, and resources. | None of the histopathology modules. Optional shared experiment-manifest conventions only. | Reproducible solver/data splits and baseline metrics; solver-consistent checks; isolated dependencies/output directory and scientific claims. |
+
+## Progress under the no-fresh-cohort constraint
+
+- **Completed, exploratory only:** added `histodae data audit-hepar-split`, which reports exact parsed-ID collisions separately from possible cross-magnification candidate-parent keys. It does not alter CSVs or split assignments.
+- **Observed in the current CSVs:** 0 exact parsed `specimen_id` collisions and 30 possible candidate-parent keys across magnifications. This is a filename-derived signal, not proof of the same animal/specimen.
+- **Not completed:** biological identity adjudication, new split creation, model training, pretrained-feature runs, and confirmatory evaluation. No fresh cohort is available, and the historical test set influenced checkpoint selection.
 
 ## Dependency direction and proposed build order
 
