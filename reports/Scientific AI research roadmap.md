@@ -63,3 +63,18 @@ The central opportunity is not a larger model; it is a more defensible chain fro
 The user authorized proceeding as far as possible without a fresh validation cohort. Harness² was used for one bounded task: implement a read-only `histodae data audit-hepar-split` command and synthetic tests. The command reports **0 exact parsed `specimen_id` collisions** and **30 candidate parent keys** appearing across train/test with cross-magnification IDs. It explicitly says those filename-derived candidates do **not** prove biological specimen identity. The command neither changes CSVs nor assigns a split; SHA-256 checks before/after confirmed both input CSVs were unchanged.
 
 The implementation was made in the existing branch and passed `make check` (**179 passed, 1 skipped**). No new split, model training, or confirmatory validation claim was made. The candidate-parent signal requires a data-owner/provenance check before being interpreted as actual biological leakage; the absence of a new cohort still limits future results to exploratory, same-cohort evidence.
+
+## GPU-kc capacity profile
+
+At the user's request, I checked `gpu-kc` (`labkc-comm1`): both RTX 3060 12-GB GPUs were idle. I ran the repository's existing `histodae profile` implementation on GPU 0 (`dae_kan_attention`) and GPU 1 (`baseline`) at small batch sizes. This was a **synthetic-input capacity profile only**: random 128×128 tensors, no Hepar images, labels, checkpoint selection, training cohort, or frozen results were read or written. The deployed clone was at `7e1a81ba`; the profiled `profile.py`, `dae.py`, and `factory.py` files were SHA-256-identical to those on this roadmap branch.
+
+| model | batch | forward latency / batch | recalculated images/s | peak allocated GPU memory |
+|---|---:|---:|---:|---:|
+| baseline | 1 | 3.95 ms | 253 | 98 MB |
+| baseline | 4 | 14.00 ms | 286 | 318 MB |
+| baseline | 8 | 26.87 ms | 298 | 610 MB |
+| DAE-KAN-Attention | 2 | 9.46 ms | 211 | 163 MB |
+| DAE-KAN-Attention | 4 | 17.59 ms | 227 | 306 MB |
+| DAE-KAN-Attention | 8 | 35.21 ms | 227 | 574 MB |
+
+The DAE profile's batch-1 run failed at the profiling script's training-mode step with BatchNorm's “Expected more than 1 value per channel” error; that is a profiler/training-batch constraint, not evidence that inference batch 1 fails. The script's field named `inference_fps` is actually batches/second (`1000 / batch latency`); the table recalculates images/second as `batch_size × 1000 / latency`. These timings exclude real image decoding, preprocessing, data loading, clustering, and biological evaluation, so they are capacity estimates—not a model-quality comparison or training-runtime forecast. Raw CSVs and exact metadata are stored at [`research_notes/Scientific AI research roadmap/gpu-kc-profile-20261021/`](../research_notes/Scientific%20AI%20research%20roadmap/gpu-kc-profile-20261021/).

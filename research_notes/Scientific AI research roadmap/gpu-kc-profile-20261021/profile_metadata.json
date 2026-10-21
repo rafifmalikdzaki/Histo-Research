@@ -1,0 +1,28 @@
+{
+  "purpose": "Exploratory capacity profile only; no image cohort or labels were read.",
+  "host_alias": "gpu-kc",
+  "reported_hostname": "labkc-comm1",
+  "hardware": "2 x NVIDIA GeForce RTX 3060, 12,288 MiB each",
+  "gpu0_model_files_sha256": {
+    "src/histodae/cli/profile.py": "27a364745d4e652ab0a44b2d59278e153e28636d156508f84000bccea983c695",
+    "src/histodae/models/dae.py": "82512daf22ea01c638135be3d54a36610ef0b0f2909395c384857a5839cf8fe7",
+    "src/histodae/models/factory.py": "95a62a2ed7ec5c78a865c8333c3a3e23d8e320804dd44f983362c4826277468"
+  },
+  "software": {
+    "python": "3.12.3",
+    "pytorch": "2.8.0+cu128",
+    "cuda_runtime": "12.8",
+    "source_snapshot_commit": "7e1a81ba (remote deployed clone; the three profiled source files match the roadmap branch by SHA-256)"
+  },
+  "method": "histodae.cli.profile; synthetic random 128x128 inputs; no data files, labels, checkpoints, or frozen evidence were read or written",
+  "devices": {
+    "gpu0": "dae_kan_attention, batch sizes 2/4/8; batch 1 separately attempted and failed during the profile's training-mode step because BatchNorm requires more than one value per channel",
+    "gpu1": "baseline, batch sizes 1/4/8"
+  },
+  "interpretation": "profile inference_fps is calculated as 1000 / batch latency, so it is batches/s, not images/s. The report recalculates images/s as batch_size * 1000 / inference_time_ms_mean. Timings are forward-only synthetic-input capacity measures; they exclude image decoding, preprocessing, dataloading, clustering, and biological evaluation.",
+  "outputs": [
+    "baseline_gpu1.csv",
+    "dae_kan_attention_gpu0.csv",
+    "dae_kan_attention_gpu0_valid_batches.csv"
+  ]
+}
