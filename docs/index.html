@@ -5,108 +5,442 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>histodae: dual-autoencoder clustering for liver histopathology tiles</title>
 <meta name="description" content="Unsupervised dual-autoencoder training and clustering for liver histopathology tiles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:#fff;color:#2b2b2b;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-main,header,footer{max-width:920px;margin:0 auto;padding:0 22px}
-header{text-align:center;padding-top:56px}
-h1{font-size:clamp(28px,4.6vw,42px);line-height:1.2;margin:0 0 22px;letter-spacing:-.01em;color:#161616}
-.authors{font-size:19px;margin:0}.authors span{display:inline-block;margin:0 9px}sup{font-size:12px;margin-left:1px}
-.affil{color:#666;font-size:15px;margin:10px 0 24px}
-.links a{display:inline-block;background:#2f2f2f;color:#fff;text-decoration:none;border-radius:999px;padding:9px 22px;margin:5px;font-size:15px}
-.links a:hover{background:#000}
-h2{font-size:27px;text-align:center;margin:56px 0 18px;color:#161616}h3{font-size:19px;margin:32px 0 8px}
-a{color:#1a5fb4}
-.abstract{background:#f6f7f9;margin-top:46px;padding:6px 30px 18px;border-radius:12px;text-align:justify;hyphens:auto}.abstract h2{margin-top:20px}
-figure{margin:40px 0 0}figcaption{font-size:14.5px;color:#666;margin-top:10px;text-align:center}
-.scroll{overflow-x:auto}figure svg{width:100%;min-width:720px;font:13px system-ui,sans-serif;fill:#222}svg .dim{font-size:11px;fill:#666}
-table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
-th{border-top:2px solid #222;border-bottom:1px solid #222}td,th{padding:6px 10px;text-align:right;white-space:nowrap}
-td:first-child,th:first-child{text-align:left}tbody tr:last-child td{border-bottom:2px solid #222}tr.full{background:#fff6e5}
-.bar{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:14px;margin:5px 0}
-.bar span{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;text-align:right}.bar i{display:block;height:17px;background:#4c78a8;border-radius:3px}.bar i.base{background:#b9b9b9}.bar em{font-style:normal}
-pre{background:#f6f7f9;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.55}
-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
-footer{color:#777;font-size:14px;text-align:center;padding-top:40px;padding-bottom:40px}
-@media(max-width:560px){.bar{grid-template-columns:112px 1fr 40px}.abstract{padding:4px 18px 12px;text-align:left}}
+:root{--bg:#faf9f6;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e7e5df;--accent:#7c3aed;--accent2:#e11d74;--dark:#111726;
+--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--head:"Plus Jakarta Sans",var(--sans);--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 var(--sans)}
+a{color:var(--accent)}code{font-family:var(--mono);font-size:.88em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;background:rgba(250,249,246,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.brand{display:flex;align-items:center;gap:9px;font:800 19px var(--head);color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0}
+nav ul a{color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}nav ul a:hover{color:var(--ink)}
+header{text-align:center;padding:30px 0 26px;background:radial-gradient(620px 260px at 24% 0,rgba(124,58,237,.09),transparent 70%),radial-gradient(620px 260px at 78% 4%,rgba(225,29,116,.08),transparent 70%)}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;font:500 12px var(--mono);color:#475569}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(124,58,237,.16)}
+h1{font:800 clamp(52px,8vw,78px)/1.05 var(--head);letter-spacing:-.045em;margin:12px 0 0}
+.sub{font:800 clamp(21px,3.2vw,31px)/1.25 var(--head);letter-spacing:-.025em;margin:2px 0 16px}
+.grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.authors{margin:0;font-weight:600;font-size:16.5px}.authors span{display:inline-block;margin:0 9px}
+sup{color:var(--accent);font-size:11px;margin-left:2px}
+.affil{margin:6px 0 16px;color:var(--mute);font-size:13.5px}.affil span{display:inline-block;margin:0 8px}
+.buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;border-radius:999px;padding:8px 20px;font-weight:600;font-size:13.5px}
+.btn:hover{border-color:#94a3b8}.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+button{font:inherit;cursor:pointer}
+/* explorer */
+.explorer{background:var(--dark);color:#e2e8f0;border-radius:18px;box-shadow:0 26px 60px -22px rgba(15,23,42,.45);overflow:hidden}
+.bar-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid #222c42}
+.bar-top h2{font:700 14.5px var(--head);margin:0;display:flex;align-items:center;gap:9px}
+.bar-top h2 i{width:8px;height:8px;border-radius:50%;background:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.18)}
+.bar-top h2 small{font:400 11.5px var(--mono);color:#8b98b4}
+.seg{display:inline-flex;flex-wrap:wrap;gap:3px;background:#1b2338;border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:#9aa7c2;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600}
+.seg button[aria-pressed=true]{background:#38bdf8;color:#06121f}
+.plots{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.plot{background:#0b101d;border:1px solid #222c42;border-radius:12px;min-width:0}
+.plot header{all:unset;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid #1c2538}
+.plot b{font:700 13px var(--head)}
+.score{font:600 11.5px var(--mono);border:1px solid #1f6f50;background:rgba(16,185,129,.12);color:#5eead4;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.plot canvas{display:block;width:100%;aspect-ratio:1/.9;cursor:crosshair}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 14px}
+.legend button{display:inline-flex;align-items:center;gap:7px;border:1px solid #27324b;background:#161e31;color:#cbd5e1;border-radius:999px;padding:3px 11px;font-size:12px}
+.legend button[aria-pressed=true]{border-color:#e2e8f0;background:#27324b}
+.legend i{width:9px;height:9px;border-radius:50%}
+.note{margin:12px 18px 16px;font-size:12.5px;color:#8b98b4;text-align:center}
+#tip{position:fixed;pointer-events:none;z-index:20;background:#fff;color:var(--ink);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
+/* sections */
+section{padding:58px 0 0}
+.kicker{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);margin:0}
+h2.title{font:800 31px/1.2 var(--head);letter-spacing:-.025em;margin:4px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.lead{font-size:16.5px;max-width:860px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stats strong{display:block;font:800 26px var(--head);letter-spacing:-.02em}.stats span{color:var(--mute);font-size:13px}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;background:#efede7;border-radius:18px;padding:4px}
+.tabs button{border:0;background:none;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:600;color:#475569}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(15,23,42,.14)}
+.scroll{overflow-x:auto}
+.arch{width:100%;min-width:760px;display:block;margin-top:14px;font:13px var(--sans);fill:#1e293b}.arch .dim{font-size:11px;fill:#64748b}
+.arch>:not(defs){transition:opacity .25s}.arch .off{opacity:.13}
+.cap{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.variant{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.variant div{border:1px solid var(--line);border-radius:10px;padding:9px 12px}.variant span{display:block;color:var(--mute);font-size:12px}
+.variant strong{font:700 15px var(--head)}.variant div.changed{border-color:#c4b5fd;background:#f5f3ff}
+.rows{margin-top:16px}
+.row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin:7px 0}
+.row span{font:500 12.5px var(--mono);text-align:right}
+.track{display:flex;align-items:center;gap:8px;min-width:0}
+.track i{display:block;flex:none;height:16px;border-radius:0 4px 4px 0;background:#6d5bd0;transition:width .35s}.row.base i{background:#a8a29e}
+.track em{flex:none;font:500 12px var(--mono);font-style:normal;color:#475569;transition:none}
+.pair{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+.pair .card{padding:13px 15px}.pair h4{margin:0 0 8px;font:700 13px var(--head)}
+.pair p{margin:0;display:flex;justify-content:space-between;font:500 12.5px var(--mono)}.pair p.on{color:var(--accent);font-weight:600}.pair p span{color:var(--mute)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font:500 12.5px var(--mono);margin-top:10px}
+th,td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}th{font:700 12px var(--head)}td:first-child,th:first-child{text-align:left}
+ul.limits{padding-left:20px;margin:0}
+.code{position:relative;background:var(--dark);color:#dbe4f5;border-radius:14px}
+.code pre{margin:0;padding:18px 20px;overflow-x:auto;font:12.5px/1.7 var(--mono)}
+.copy{position:absolute;top:10px;right:10px;border:1px solid #33405e;background:#1b2338;color:#dbe4f5;border-radius:8px;padding:3px 12px;font-size:12px;font-weight:600}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 36px;color:var(--mute);font-size:13.5px;text-align:center}
+@media(max-width:820px){.stats{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr 1fr}.variant{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){nav ul{gap:13px}nav ul li:first-child{display:none}.plots{grid-template-columns:1fr;padding:10px}.row{grid-template-columns:118px 1fr;gap:8px}.row span{font-size:11px}}
 </style>
 </head>
 <body>
-<header>
-<h1>histodae: Dual-Autoencoder Clustering for Liver Histopathology Tiles</h1>
+<nav><div class="wrap">
+<a class="brand" href="#top"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="9" height="9" rx="2" fill="#7c3aed"/><rect x="11" width="9" height="9" rx="2" fill="#e11d74"/><rect y="11" width="9" height="9" rx="2" fill="#e76624"/><rect x="11" y="11" width="9" height="9" rx="2" fill="#0f172a"/></svg>histodae</a>
+<ul><li><a href="#explore">Explore</a></li><li><a href="#method">Method</a></li><li><a href="#results">Results</a></li><li><a href="#citation">BibTeX</a></li></ul>
+</div></nav>
+
+<header id="top"><div class="wrap">
+<span class="badge"><i></i>Unsupervised histopathology</span>
+<h1>histo<span class="grad">dae</span></h1>
+<p class="sub">Dual-Autoencoder <span class="grad">Clustering</span> for Liver Histopathology Tiles</p>
 <p class="authors"><span>Lailil Muflikhah<sup>1</sup></span><span>Dzaki Rafif Malik<sup>1</sup></span><span>Novanto Yudistira<sup>1</sup></span><span>Sri Widyarti<sup>2</sup></span><span>Sherry Arisyanti<sup>3</sup></span></p>
-<p class="affil"><sup>1</sup>Informatics Engineering, Universitas Brawijaya &nbsp; <sup>2</sup>Biology, Universitas Brawijaya &nbsp; <sup>3</sup>Institut Molekul Indonesia</p>
-<nav class="links"><a href="https://github.com/rafifmalikdzaki/Histo-Research">Code</a><a href="#results">Results</a><a href="https://github.com/rafifmalikdzaki/Histo-Research/tree/main/results">Data</a><a href="#citation">Cite</a></nav>
-</header>
-<main>
-<section class="abstract">
-<h2>Abstract</h2>
-<p><code>histodae</code> trains a two-stage convolutional autoencoder on 128&times;128 liver histopathology tiles without labels, then clusters the latent embeddings. The full model combines KAN convolution blocks with BAM attention, and six ablation variants share the same implementation. Clusters are scored against treatment, diet and magnification labels parsed from file names. In an exploratory run (one seed, ten epochs, 4,536 held-out tiles), every variant agreed with the treatment labels more than the plain baseline did (AMI 0.408&ndash;0.428 against 0.342). A single seed cannot rank the variants against each other.</p>
+<p class="affil"><span><sup>1</sup>Informatics Engineering, Universitas Brawijaya</span><span><sup>2</sup>Biology, Universitas Brawijaya</span><span><sup>3</sup>Institut Molekul Indonesia</span></p>
+<div class="buttons">
+<a class="btn primary" href="https://github.com/rafifmalikdzaki/Histo-Research">Code</a>
+<a class="btn" href="https://github.com/rafifmalikdzaki/Histo-Research/tree/main/results">Data tables</a>
+<a class="btn" href="#method">Method</a>
+<a class="btn" href="#citation">BibTeX</a>
+</div>
+</div></header>
+
+<main class="wrap">
+<div class="explorer" id="explore">
+<div class="bar-top">
+<h2><i></i>Embedding explorer <small>4,536 held-out tiles</small></h2>
+<div class="seg" id="modes" role="group" aria-label="Colour points by">
+<button data-mode="treatment_group" aria-pressed="true">Treatment</button><button data-mode="diet" aria-pressed="false">Diet</button><button data-mode="magnification" aria-pressed="false">Magnification</button><button data-mode="cluster" aria-pressed="false">K-Means cluster</button>
+</div>
+</div>
+<div class="plots">
+<div class="plot"><header><b>Baseline autoencoder</b><span class="score"></span></header><canvas data-model="baseline" role="img" aria-label="t-SNE scatter of baseline embeddings"></canvas><div class="legend own"></div></div>
+<div class="plot"><header><b>DAE-KAN attention (full)</b><span class="score"></span></header><canvas data-model="dae_kan_attention" role="img" aria-label="t-SNE scatter of full model embeddings"></canvas><div class="legend own"></div></div>
+</div>
+<div class="legend" id="legend"></div>
+<p class="note">Each dot is one tile. Hover for its labels, click a legend entry to isolate it. t-SNE is for display only; k-means (k = 6) runs on the full 4,096-dimensional embeddings. One seed, ten epochs.</p>
+</div>
+
+<section>
+<p class="kicker">Overview</p>
+<h2 class="title">Clustering without labels, checked against them</h2>
+<p class="lead"><code>histodae</code> trains a two-stage convolutional autoencoder on 128&times;128 liver histopathology tiles without labels, then clusters the latent embeddings. The full model combines KAN convolution blocks with BAM attention, and six ablation variants share the same implementation. Clusters are scored afterwards against treatment, diet and magnification labels parsed from file names. These results are exploratory.</p>
+<div class="stats">
+<div><strong>7</strong><span>model variants from one implementation</span></div>
+<div><strong>4,536</strong><span>held-out tiles, 42 specimen keys</span></div>
+<div><strong>0.42</strong><span>treatment AMI, full model (baseline 0.34)</span></div>
+<div><strong>1 seed</strong><span>10 epochs: scouting, not a ranking</span></div>
+</div>
 </section>
 
-<figure id="method">
-<div class="scroll"><svg viewBox="0 0 992 340" role="img" aria-label="Dual autoencoder: stage 1, attention bottleneck giving latent z, stage 2 decoder with skip connections"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#444"/></marker><marker id="r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c0392b"/></marker></defs><rect x="12" y="115.0" width="38" height="150" rx="4" fill="#d9d9d9" stroke="#555"/><text x="31.0" y="194" text-anchor="middle" font-weight="700">input</text><text class="dim" x="31.0" y="283" text-anchor="middle">3×128²</text><rect x="74" y="136.0" width="38" height="108" rx="4" fill="#9ecae1" stroke="#555"/><text class="dim" x="93.0" y="283" text-anchor="middle">384×64²</text><line x1="52" y1="190" x2="72" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="136" y="152.0" width="38" height="76" rx="4" fill="#9ecae1" stroke="#555"/><text class="dim" x="155.0" y="283" text-anchor="middle">128×32²</text><line x1="114" y1="190" x2="134" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="198" y="165.0" width="38" height="50" rx="4" fill="#b7a4d6" stroke="#555"/><text x="217.0" y="194" text-anchor="middle" font-weight="700">KAN</text><text class="dim" x="217.0" y="283" text-anchor="middle">64×16²</text><line x1="176" y1="190" x2="196" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="260" y="152.0" width="38" height="76" rx="4" fill="#9ecae1" stroke="#555"/><text class="dim" x="279.0" y="283" text-anchor="middle">128×32²</text><line x1="238" y1="190" x2="258" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="322" y="136.0" width="38" height="108" rx="4" fill="#9ecae1" stroke="#555"/><text class="dim" x="341.0" y="283" text-anchor="middle">384×64²</text><line x1="300" y1="190" x2="320" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="384" y="152.0" width="38" height="76" rx="4" fill="#fdc57b" stroke="#555"/><text x="403.0" y="194" text-anchor="middle" font-weight="700">BAM</text><text class="dim" x="403.0" y="283" text-anchor="middle">384×32²</text><line x1="362" y1="190" x2="382" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="446" y="165.0" width="38" height="50" rx="4" fill="#e8743b" stroke="#555"/><text x="465.0" y="194" text-anchor="middle" font-weight="700">z</text><text class="dim" x="465.0" y="283" text-anchor="middle">16×16²</text><line x1="424" y1="190" x2="444" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="508" y="152.0" width="38" height="76" rx="4" fill="#fdc57b" stroke="#555"/><text class="dim" x="527.0" y="283" text-anchor="middle">128×32²</text><line x1="486" y1="190" x2="506" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="570" y="136.0" width="38" height="108" rx="4" fill="#a8d5a2" stroke="#555"/><text class="dim" x="589.0" y="283" text-anchor="middle">128×64²</text><line x1="548" y1="190" x2="568" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="632" y="152.0" width="38" height="76" rx="4" fill="#a8d5a2" stroke="#555"/><text class="dim" x="651.0" y="283" text-anchor="middle">128×32²</text><line x1="610" y1="190" x2="630" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="694" y="165.0" width="38" height="50" rx="4" fill="#b7a4d6" stroke="#555"/><text x="713.0" y="194" text-anchor="middle" font-weight="700">KAN</text><text class="dim" x="713.0" y="283" text-anchor="middle">64×16²</text><line x1="672" y1="190" x2="692" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="756" y="152.0" width="38" height="76" rx="4" fill="#a8d5a2" stroke="#555"/><text class="dim" x="775.0" y="283" text-anchor="middle">128×32²</text><line x1="734" y1="190" x2="754" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="818" y="136.0" width="38" height="108" rx="4" fill="#a8d5a2" stroke="#555"/><text class="dim" x="837.0" y="283" text-anchor="middle">384×64²</text><line x1="796" y1="190" x2="816" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="880" y="115.0" width="38" height="150" rx="4" fill="#a8d5a2" stroke="#555"/><text class="dim" x="899.0" y="283" text-anchor="middle">384×128²</text><line x1="858" y1="190" x2="878" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="942" y="115.0" width="38" height="150" rx="4" fill="#d9d9d9" stroke="#555"/><text x="961.0" y="194" text-anchor="middle" font-weight="700">output</text><text class="dim" x="961.0" y="283" text-anchor="middle">3×128²</text><line x1="920" y1="190" x2="940" y2="190" stroke="#444" marker-end="url(#a)"/><path d="M93.0 136.0 C93.0 -5,837.0 -5,837.0 136.0" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#r)"/><path d="M155.0 152.0 C155.0 45,775.0 45,775.0 152.0" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#r)"/><path d="M74 298 v8 H360 v-8" fill="none" stroke="#777"/><text x="217.0" y="326" text-anchor="middle" font-weight="600">Stage 1 autoencoder</text><path d="M384 298 v8 H546 v-8" fill="none" stroke="#777"/><text x="465.0" y="326" text-anchor="middle" font-weight="600">Bottleneck</text><path d="M570 298 v8 H918 v-8" fill="none" stroke="#777"/><text x="744.0" y="326" text-anchor="middle" font-weight="600">Stage 2 decoder</text></svg></div>
-<figcaption>The full model (<code>dae_kan_attention</code>). Block labels give channels &times; spatial size. The latent map <em>z</em> (16&times;16&times;16) is what gets clustered. Dashed lines are skip connections from stage 1 to stage 2; skips inside stage 1 are not drawn.</figcaption>
-</figure>
+<section id="method">
+<p class="kicker">Method</p>
+<h2 class="title">Two autoencoder stages around an attention bottleneck</h2>
+<div class="card">
+<div class="tabs" id="stages" role="group" aria-label="Highlight a part of the model">
+<button data-stage="all" aria-pressed="true">All</button><button data-stage="stage1" aria-pressed="false">Stage 1</button><button data-stage="bottleneck" aria-pressed="false">Bottleneck</button><button data-stage="stage2" aria-pressed="false">Stage 2</button><button data-stage="cluster" aria-pressed="false">Clustering</button>
+</div>
+<div class="scroll"><svg class="arch" viewBox="0 0 992 340" role="img" aria-label="Dual autoencoder: stage 1, attention bottleneck giving latent z, stage 2 decoder with skip connections, then k-means on z"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#475569"/></marker><marker id="r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#e11d74"/></marker></defs>
+<g data-part="stage1"><rect x="12" y="115" width="38" height="150" rx="6" fill="#e2e8f0" stroke="#64748b"/><text x="31" y="194" text-anchor="middle" font-weight="700">input</text><text class="dim" x="31" y="283" text-anchor="middle">3×128²</text>
+<rect x="74" y="136" width="38" height="108" rx="6" fill="#bfdbfe" stroke="#475569"/><text class="dim" x="93" y="283" text-anchor="middle">384×64²</text><line x1="52" y1="190" x2="72" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<rect x="136" y="152" width="38" height="76" rx="6" fill="#bfdbfe" stroke="#475569"/><text class="dim" x="155" y="283" text-anchor="middle">128×32²</text><line x1="114" y1="190" x2="134" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<rect x="198" y="165" width="38" height="50" rx="6" fill="#ddd6fe" stroke="#475569"/><text x="217" y="194" text-anchor="middle" font-weight="700">KAN</text><text class="dim" x="217" y="283" text-anchor="middle">64×16²</text><line x1="176" y1="190" x2="196" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<rect x="260" y="152" width="38" height="76" rx="6" fill="#bfdbfe" stroke="#475569"/><text class="dim" x="279" y="283" text-anchor="middle">128×32²</text><line x1="238" y1="190" x2="258" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<rect x="322" y="136" width="38" height="108" rx="6" fill="#bfdbfe" stroke="#475569"/><text class="dim" x="341" y="283" text-anchor="middle">384×64²</text><line x1="300" y1="190" x2="320" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<path d="M74 298v8H360v-8" fill="none" stroke="#94a3b8"/><text x="217" y="326" text-anchor="middle" font-weight="600">Stage 1 autoencoder</text></g>
+<g data-part="bottleneck"><rect x="384" y="152" width="38" height="76" rx="6" fill="#fed7aa" stroke="#475569"/><text x="403" y="194" text-anchor="middle" font-weight="700">BAM</text><text class="dim" x="403" y="283" text-anchor="middle">384×32²</text><line x1="362" y1="190" x2="382" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<line x1="424" y1="190" x2="444" y2="190" stroke="#475569" marker-end="url(#a)"/><rect x="508" y="152" width="38" height="76" rx="6" fill="#fed7aa" stroke="#475569"/><text class="dim" x="527" y="283" text-anchor="middle">128×32²</text><line x1="486" y1="190" x2="506" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<path d="M384 298v8H546v-8" fill="none" stroke="#94a3b8"/><text x="465" y="326" text-anchor="middle" font-weight="600">Bottleneck</text></g>
+<g data-part="bottleneck cluster"><rect x="446" y="165" width="38" height="50" rx="6" fill="#f97316" stroke="#475569"/><text x="465" y="194" text-anchor="middle" font-weight="700">z</text><text class="dim" x="465" y="283" text-anchor="middle">16×16²</text></g>
+<g data-part="cluster"><line x1="465" y1="163" x2="465" y2="140" stroke="#475569" marker-end="url(#a)"/><rect x="398" y="100" width="134" height="38" rx="10" fill="#fce7f3" stroke="#e11d74"/><text x="465" y="124" text-anchor="middle" font-weight="700">k-means (k = 6)</text></g>
+<g data-part="stage2"><rect x="570" y="136" width="38" height="108" rx="6" fill="#bbf7d0" stroke="#475569"/><text class="dim" x="589" y="283" text-anchor="middle">128×64²</text><line x1="548" y1="190" x2="568" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<rect x="632" y="152" width="38" height="76" rx="6" fill="#bbf7d0" stroke="#475569"/><text class="dim" x="651" y="283" text-anchor="middle">128×32²</text><line x1="610" y1="190" x2="630" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<rect x="694" y="165" width="38" height="50" rx="6" fill="#ddd6fe" stroke="#475569"/><text x="713" y="194" text-anchor="middle" font-weight="700">KAN</text><text class="dim" x="713" y="283" text-anchor="middle">64×16²</text><line x1="672" y1="190" x2="692" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<rect x="756" y="152" width="38" height="76" rx="6" fill="#bbf7d0" stroke="#475569"/><text class="dim" x="775" y="283" text-anchor="middle">128×32²</text><line x1="734" y1="190" x2="754" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<rect x="818" y="136" width="38" height="108" rx="6" fill="#bbf7d0" stroke="#475569"/><text class="dim" x="837" y="283" text-anchor="middle">384×64²</text><line x1="796" y1="190" x2="816" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<rect x="880" y="115" width="38" height="150" rx="6" fill="#bbf7d0" stroke="#475569"/><text class="dim" x="899" y="283" text-anchor="middle">384×128²</text><line x1="858" y1="190" x2="878" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<rect x="942" y="115" width="38" height="150" rx="6" fill="#e2e8f0" stroke="#64748b"/><text x="961" y="194" text-anchor="middle" font-weight="700">output</text><text class="dim" x="961" y="283" text-anchor="middle">3×128²</text><line x1="920" y1="190" x2="940" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<path d="M93 136C93-5 837-5 837 136" fill="none" stroke="#e11d74" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#r)"/><path d="M155 152C155 45 775 45 775 152" fill="none" stroke="#e11d74" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#r)"/>
+<path d="M570 298v8H918v-8" fill="none" stroke="#94a3b8"/><text x="744" y="326" text-anchor="middle" font-weight="600">Stage 2 decoder</text></g>
+</svg></div>
+<p class="cap">The full model, <code>dae_kan_attention</code>. Labels give channels &times; spatial size. The latent map <em>z</em> (16&times;16&times;16) is what gets clustered, after standardising and L2-normalising. Dashed lines are skip connections from stage 1 to stage 2. Training reconstructs the input; an optional DEC/IDEC clustering head is off by default.</p>
+</div>
 
-<h2>Method</h2>
-<p>Training reconstructs the input tile. An optional DEC/IDEC clustering head can be switched on. Embeddings are standardised and L2-normalised before k-means (<em>k</em>&nbsp;=&nbsp;6). The split keeps tiles with the same filename-derived specimen key on one side.</p>
-<div class="scroll"><table>
-<thead><tr><th>Variant</th><th>Convolution</th><th>Bottleneck attention</th><th>Trailing BAM</th><th>Parameters</th></tr></thead>
-<tbody>
-<tr class="full"><td><code>dae_kan_attention</code></td><td>KAN</td><td>BAM</td><td>no</td><td>5,230,015</td></tr>
-<tr><td><code>baseline</code></td><td>standard</td><td>plain</td><td>no</td><td>4,897,403</td></tr>
-<tr><td><code>bam_only</code></td><td>conv + BAM</td><td>BAM</td><td>yes</td><td>4,978,846</td></tr>
-<tr><td><code>kan_only</code></td><td>KAN</td><td>none</td><td>no</td><td>5,190,502</td></tr>
-<tr><td><code>no_bam</code></td><td>KAN</td><td>gate</td><td>no</td><td>5,227,980</td></tr>
-<tr><td><code>no_kan</code></td><td>standard</td><td>BAM</td><td>no</td><td>4,788,004</td></tr>
-<tr><td><code>no_eka</code></td><td>efficient compound</td><td>BAM</td><td>no</td><td>4,796,598</td></tr>
-</tbody></table></div>
-<p>Comparison loaders cover SimCLR, BYOL, VAE, a single autoencoder, a frozen ResNet-50, DINOv2-small, Phikon and Prov-GigaPath. No ECA module is evaluated separately.</p>
+<div class="card" style="margin-top:14px">
+<div class="tabs" id="variants" role="group" aria-label="Model variant"></div>
+<div class="variant" id="variant"></div>
+<p class="cap">Shaded boxes differ from the full model. No ECA module is evaluated separately. Comparison loaders cover SimCLR, BYOL, VAE, a single autoencoder, a frozen ResNet-50, DINOv2-small, Phikon and Prov-GigaPath.</p>
+</div>
+</section>
 
-<h2 id="results">Results</h2>
-<h3>Agreement with treatment labels (AMI)</h3>
-<div class="bar"><span>kan_only</span><div><i class="" style="width:85.7%"></i></div><em>0.428</em></div><div class="bar"><span>no_eka</span><div><i class="" style="width:84.9%"></i></div><em>0.424</em></div><div class="bar"><span>dae_kan_attention</span><div><i class="" style="width:84.7%"></i></div><em>0.423</em></div><div class="bar"><span>no_kan</span><div><i class="" style="width:83.0%"></i></div><em>0.415</em></div><div class="bar"><span>no_bam</span><div><i class="" style="width:82.3%"></i></div><em>0.412</em></div><div class="bar"><span>bam_only</span><div><i class="" style="width:81.7%"></i></div><em>0.408</em></div><div class="bar"><span>baseline</span><div><i class="base" style="width:68.5%"></i></div><em>0.342</em></div>
-<h3>Full scout table</h3>
-<div class="scroll"><table>
-<thead><tr><th>Model</th><th>Treatment AMI</th><th>Treatment ARI</th><th>Diet AMI</th><th>Magnif. AMI</th><th>Silhouette</th></tr></thead>
-<tbody><tr><td><code>kan_only</code></td><td><b>0.4283</b></td><td><b>0.3059</b></td><td><b>0.4820</b></td><td>0.4011</td><td>0.0147</td></tr><tr><td><code>no_eka</code></td><td>0.4244</td><td>0.2477</td><td>0.4669</td><td>0.4084</td><td><b>0.0376</b></td></tr><tr class=full><td><code>dae_kan_attention</code></td><td>0.4233</td><td>0.2456</td><td>0.4618</td><td>0.4211</td><td>0.0330</td></tr><tr><td><code>no_kan</code></td><td>0.4148</td><td>0.2447</td><td>0.4545</td><td>0.3624</td><td>0.0285</td></tr><tr><td><code>no_bam</code></td><td>0.4116</td><td>0.2467</td><td>0.4545</td><td>0.3977</td><td>0.0224</td></tr><tr><td><code>bam_only</code></td><td>0.4083</td><td>0.2486</td><td>0.4526</td><td>0.3838</td><td>0.0167</td></tr><tr><td><code>baseline</code></td><td>0.3423</td><td>0.1890</td><td>0.3534</td><td><b>0.4444</b></td><td>0.0354</td></tr></tbody></table></div>
-<figcaption>One seed, ten epochs, reconstruction only. Bold marks the highest value in a column. Magnification AMI measures how much clusters follow acquisition settings, so higher is not better.</figcaption>
+<section id="results">
+<p class="kicker">Results</p>
+<h2 class="title">Seven variants, one scouting run</h2>
+<div class="card">
+<div class="tabs" id="metrics" role="group" aria-label="Metric"></div>
+<div class="rows" id="rows"></div>
+<p class="cap" id="metric-note"></p>
+<details><summary>Show full table</summary><div class="scroll" id="table"></div></details>
+</div>
+<p style="margin:14px 0 0">Every variant agrees with the treatment labels more than the baseline does on the pooled test set. Much of that gap depends on magnification: at 20&times; the baseline (0.478) matches the full model (0.475), and at 40&times; it trails (0.399 against 0.446). <code>kan_only</code> and <code>no_eka</code> score above the full model on treatment AMI, and one seed cannot rank them.</p>
 
-<h3>Effect of the clustering objective (full model)</h3>
-<div class="scroll"><table>
-<thead><tr><th>Setting</th><th>Silhouette &uarr;</th><th>DBI &darr;</th><th>CHI &uarr;</th><th>Xie-Beni &darr;</th><th>Treatment AMI &uarr;</th></tr></thead>
-<tbody><tr><td>Reconstruction only</td><td>0.0330</td><td>6.298</td><td>141.9</td><td>17.17</td><td><b>0.4233</b></td></tr>
-<tr><td>+ DEC/IDEC</td><td><b>0.0464</b></td><td><b>4.293</b></td><td><b>199.7</b></td><td><b>5.91</b></td><td>0.4050</td></tr></tbody></table></div>
-<p>The objective made clusters more compact and slightly lowered treatment agreement (one recorded pair).</p>
+<h3 style="font:700 19px var(--head);margin:34px 0 0">Adding the clustering objective to the full model</h3>
+<div class="pair" id="pair"></div>
+<p class="cap">One recorded pair. Clusters became more compact and treatment agreement fell slightly.</p>
+</section>
 
-<h2 id="limitations">Limitations</h2>
-<ul>
+<section id="limitations">
+<p class="kicker">Read before citing</p>
+<h2 class="title">Limitations</h2>
+<div class="card"><ul class="limits">
 <li>Labels come from file names. Agreement can reflect tissue, preparation, imaging or naming, not only treatment. These are not pathology grades.</li>
+<li>Clusters agree with magnification about as strongly as with treatment.</li>
 <li>The specimen key is not a verified animal or slide identifier.</li>
-<li>The headline table is one seed. Holm-corrected tests on the mixed multi-seed summaries found no significant differences from baseline on internal metrics.</li>
+<li>These results are one seed. Holm-corrected tests on the mixed multi-seed summaries found no significant differences from baseline on internal metrics.</li>
 <li>No pathologist ratings or validated morphometry are included.</li>
-</ul>
+</ul></div>
+</section>
 
-<h2 id="reproduce">Reproduce</h2>
-<pre><code>git clone https://github.com/rafifmalikdzaki/Histo-Research.git
+<section id="reproduce">
+<p class="kicker">Get started</p>
+<h2 class="title">Reproduce</h2>
+<div class="code"><button class="copy">Copy</button><pre>git clone https://github.com/rafifmalikdzaki/Histo-Research.git
 cd Histo-Research
 uv venv &amp;&amp; source .venv/bin/activate
 uv pip install -e ".[dev]"
 
 histodae data hepar --data-path data/processed
 histodae train --model-name dae_kan_attention --dataset hepar --max-epochs 30 --batch-size 8 --seed 42
-histodae pipeline --models dae_kan_attention baseline --seeds 42 123 456 --epochs 30 --dataset hepar --k 6</code></pre>
-<p>Image data is not distributed with the repository.</p>
+histodae pipeline --models dae_kan_attention baseline --seeds 42 123 456 --epochs 30 --dataset hepar --k 6</pre></div>
+<p class="cap">Image data is not distributed with the repository.</p>
+</section>
 
-<h2 id="citation">Citation</h2>
-<pre><code>@software{histodae,
+<section id="citation">
+<p class="kicker">Citation</p>
+<h2 class="title">BibTeX</h2>
+<div class="code"><button class="copy">Copy</button><pre>@software{histodae,
   title   = {histodae: dual-autoencoder clustering for liver histopathology tiles},
-  author  = {Muflikhah, Lailil and Malik, Dzaki Rafif and Yudistira, Novanto and Widyarti, Sri and Arisyanti, Sherry},
+  author  = {Muflikhah, Lailil and Malik, Dzaki Rafif and Yudistira, Novanto
+             and Widyarti, Sri and Arisyanti, Sherry},
   version = {0.1.0},
   url     = {https://github.com/rafifmalikdzaki/Histo-Research}
-}</code></pre>
+}</pre></div>
+</section>
 </main>
-<footer>MIT licence &middot; <a href="https://github.com/rafifmalikdzaki/Histo-Research">Source on GitHub</a></footer>
+
+<footer><div class="wrap">MIT licence &middot; <a href="https://github.com/rafifmalikdzaki/Histo-Research">Source on GitHub</a></div></footer>
+<div id="tip"></div>
+
+<script src="embedding.js"></script>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const press = (group, button) => $$("button", group).forEach(b => b.setAttribute("aria-pressed", b === button));
+
+// Published scout values: results/scout_raw_metrics.csv and scout_per_magnification.csv.
+const COLUMNS = ["treat_ami","treat_ari","diet_ami","mag_ami","silhouette","dbi","chi","xie_beni","ami_20x","ami_40x"];
+const SCORES = {
+  baseline:          [.3423,.1890,.3534,.4444,.0354,5.073,137.4, 8.321,.4778,.3989],
+  dae_kan_attention: [.4233,.2456,.4618,.4211,.0330,6.298,141.9,17.170,.4754,.4460],
+  bam_only:          [.4083,.2486,.4526,.3838,.0167,5.260,129.8, 9.147,.4411,.3873],
+  kan_only:          [.4283,.3059,.4820,.4011,.0147,5.948,102.8,12.721,.4801,.4294],
+  no_bam:            [.4116,.2467,.4545,.3977,.0224,6.354,103.4,18.918,.4757,.4059],
+  no_kan:            [.4148,.2447,.4545,.3624,.0285,5.629,115.2,10.870,.4781,.4008],
+  no_eka:            [.4244,.2477,.4669,.4084,.0376,5.168,170.7, 9.764,.5009,.4361],
+};
+const score = (model, column) => SCORES[model][COLUMNS.indexOf(column)];
+
+// ---- embedding explorer ----
+const COLORS = ["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef"];
+const data = window.EMBEDDING;
+const canvases = $$("canvas");
+let mode = "treatment_group", picked = null;
+
+const AMI = {treatment_group: ["treat_ami","treatment AMI"], diet: ["diet_ami","diet AMI"], magnification: ["mag_ami","magnif. AMI"]};
+const nice = v => String(v).replace(/_/g, " ");
+const nameOf = (m, v) => m === "magnification" ? v + "×" : nice(v);
+const codes = model => mode === "cluster" ? data.models[model].cluster : data.labels[mode];
+const colorOf = code => mode === "diet" ? [COLORS[1], COLORS[0]][code] : COLORS[code];
+
+function draw(canvas) {
+  const model = canvas.dataset.model, m = data.models[model], code = codes(model);
+  const ratio = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * ratio; canvas.height = h * ratio;
+  const g = canvas.getContext("2d");
+  g.scale(ratio, ratio);
+  const pad = 12, radius = w < 340 ? 1.5 : 1.9;
+  const points = m.x.map((x, i) => [pad + x / 1000 * (w - 2 * pad), h - pad - m.y[i] / 1000 * (h - 2 * pad)]);
+  canvas.points = points;
+  // Highlighted group is drawn last so it is never buried.
+  for (const front of [false, true]) {
+    points.forEach(([x, y], i) => {
+      const chosen = picked === null || (picked.model ? picked.model !== model || picked.code === code[i] : picked.code === code[i]);
+      if (chosen !== front) return;
+      g.globalAlpha = front ? .82 : .07;
+      g.fillStyle = colorOf(code[i]);
+      g.beginPath(); g.arc(x, y, radius, 0, 7); g.fill();
+    });
+  }
+}
+
+function chip(label, color, key) {
+  const button = document.createElement("button");
+  const dot = document.createElement("i");
+  dot.style.background = color;
+  button.append(dot, label);
+  const same = picked && picked.code === key.code && picked.model === key.model;
+  button.setAttribute("aria-pressed", !!same);
+  button.onclick = () => { picked = same ? null : key; render(); };
+  return button;
+}
+
+function render() {
+  const shared = $("#legend");
+  shared.replaceChildren();
+  if (mode !== "cluster") data.categories[mode].forEach((v, code) =>
+    shared.append(chip(nameOf(mode, v), colorOf(code), {code})));
+  canvases.forEach(canvas => {
+    const model = canvas.dataset.model, plot = canvas.parentElement, own = $(".own", plot);
+    own.replaceChildren();
+    // Cluster numbers are arbitrary per model, so each plot gets its own legend.
+    if (mode === "cluster") {
+      const sizes = [0,0,0,0,0,0];
+      data.models[model].cluster.forEach(c => sizes[c]++);
+      sizes.forEach((n, code) => own.append(chip(`${code + 1} · ${n}`, COLORS[code], {code, model})));
+      own.style.paddingBottom = "10px";
+    } else own.style.paddingBottom = "0";
+    $(".score", plot).textContent = mode === "cluster"
+      ? "6 clusters" : `${AMI[mode][1]} ${score(model, AMI[mode][0]).toFixed(3)}`;
+    draw(canvas);
+  });
+}
+
+canvases.forEach(canvas => {
+  canvas.addEventListener("pointermove", event => {
+    const box = canvas.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top;
+    let best = -1, near = 64;
+    canvas.points.forEach(([px, py], i) => {
+      const d = (px - x) ** 2 + (py - y) ** 2;
+      if (d < near) { near = d; best = i; }
+    });
+    const tip = $("#tip");
+    if (best < 0) { tip.style.display = "none"; return; }
+    const label = key => nameOf(key, data.categories[key][data.labels[key][best]]);
+    tip.textContent = `${label("treatment_group")} · ${label("magnification")} · cluster ${data.models[canvas.dataset.model].cluster[best] + 1}`;
+    tip.style.display = "block";
+    tip.style.left = Math.min(event.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px";
+    tip.style.top = event.clientY + 14 + "px";
+  });
+  canvas.addEventListener("pointerleave", () => $("#tip").style.display = "none");
+});
+addEventListener("scroll", () => $("#tip").style.display = "none", {passive: true});
+
+$("#modes").onclick = event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  mode = button.dataset.mode; picked = null; press($("#modes"), button); render();
+};
+if (data) {
+  render();
+  let width = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; canvases.forEach(draw); } });
+}
+
+// ---- architecture stages ----
+$("#stages").onclick = event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  press($("#stages"), button);
+  const stage = button.dataset.stage;
+  $$(".arch [data-part]").forEach(part =>
+    part.classList.toggle("off", stage !== "all" && !part.dataset.part.split(" ").includes(stage)));
+};
+
+// ---- variants ----
+const FIELDS = ["Convolution","Bottleneck attention","Trailing BAM","Parameters","Treatment AMI"];
+const VARIANTS = {
+  dae_kan_attention: ["KAN","BAM","no","5,230,015"],
+  baseline:          ["standard","plain","no","4,897,403"],
+  bam_only:          ["conv + BAM","BAM","yes","4,978,846"],
+  kan_only:          ["KAN","none","no","5,190,502"],
+  no_bam:            ["KAN","gate","no","5,227,980"],
+  no_kan:            ["standard","BAM","no","4,788,004"],
+  no_eka:            ["efficient compound","BAM","no","4,796,598"],
+};
+function tabs(host, items, onPick) {
+  items.forEach(([key, label], i) => {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.setAttribute("aria-pressed", i === 0);
+    button.onclick = () => { press(host, button); onPick(key); };
+    host.append(button);
+  });
+  onPick(items[0][0]);
+}
+tabs($("#variants"), Object.keys(VARIANTS).map(k => [k, k]), name => {
+  const values = [...VARIANTS[name], score(name, "treat_ami").toFixed(3)];
+  $("#variant").replaceChildren(...values.map((value, i) => {
+    const box = document.createElement("div"), label = document.createElement("span"), strong = document.createElement("strong");
+    label.textContent = FIELDS[i]; strong.textContent = value; box.append(label, strong);
+    if (i < 3 && value !== VARIANTS.dae_kan_attention[i]) box.className = "changed";
+    return box;
+  }));
+});
+
+// ---- metric bars ----
+const METRICS = [
+  ["treat_ami","Treatment AMI","Higher means closer agreement with treatment labels.",3],
+  ["diet_ami","Diet AMI","Higher means closer agreement with diet labels.",3],
+  ["ami_20x","Treatment AMI at 20×","Treatment agreement among 20× tiles only, so magnification cannot drive it.",3],
+  ["ami_40x","Treatment AMI at 40×","Treatment agreement among 40× tiles only.",3],
+  ["mag_ami","Magnification AMI","How much clusters follow acquisition settings. Lower is better.",3],
+  ["silhouette","Silhouette","Internal compactness. Higher is better; the baseline is as good or better than most variants.",4],
+  ["chi","CHI","Calinski-Harabasz index. Higher is better.",1],
+  ["dbi","DBI","Davies-Bouldin index. Lower is better.",2],
+];
+tabs($("#metrics"), METRICS.map(m => [m[0], m[1]]), key => {
+  const [, , note, digits] = METRICS.find(m => m[0] === key);
+  const rows = $("#rows");
+  const names = Object.keys(SCORES), max = Math.max(...names.map(n => score(n, key)));
+  if (!rows.children.length) names.forEach(name => {
+    const row = document.createElement("div");
+    row.className = name === "baseline" ? "row base" : "row";
+    row.innerHTML = `<span>${name}</span><div class="track"><i></i><em></em></div>`;
+    rows.append(row);
+  });
+  names.forEach((name, i) => {
+    $("i", rows.children[i]).style.width = `calc((100% - 56px) * ${score(name, key) / max})`;
+    $("em", rows.children[i]).textContent = score(name, key).toFixed(digits);
+  });
+  $("#metric-note").textContent = note + " One seed, 10 epochs, reconstruction only. Bars start at zero.";
+});
+
+$("#table").innerHTML = "<table><thead><tr><th>Model</th>" +
+  ["Treat. AMI","Treat. ARI","Diet AMI","Magnif. AMI","Silhouette","DBI","CHI","Xie-Beni","AMI 20×","AMI 40×"].map(h => `<th>${h}</th>`).join("") +
+  "</tr></thead><tbody>" + Object.entries(SCORES).map(([name, v]) => `<tr><td>${name}</td>${v.map(x => `<td>${x}</td>`).join("")}</tr>`).join("") +
+  "</tbody></table>";
+
+// ---- clustering objective ----
+$("#pair").innerHTML = [
+  ["Silhouette ↑","0.033","0.046",true], ["DBI ↓","6.30","4.29",true], ["CHI ↑","141.9","199.7",true],
+  ["Xie-Beni ↓","17.17","5.91",true], ["Treatment AMI ↑","0.423","0.405",false],
+].map(([name, off, on, better]) => `<div class="card"><h4>${name}</h4><p class="${better ? "" : "on"}"><span>recon</span>${off}</p><p class="${better ? "on" : ""}"><span>+ DEC</span>${on}</p></div>`).join("");
+
+// ---- copy buttons ----
+$$(".copy").forEach(button => button.onclick = () =>
+  navigator.clipboard.writeText(button.nextElementSibling.textContent).then(() => {
+    button.textContent = "Copied";
+    setTimeout(() => button.textContent = "Copy", 1500);
+  }));
+</script>
 </body>
 </html>
