@@ -56,7 +56,7 @@ button{font:inherit;cursor:pointer}
 #tip{position:fixed;pointer-events:none;z-index:20;background:#fff;color:var(--ink);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
 /* sections */
 section{padding:58px 0 0}
-.kicker{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);margin:0}
+.kicker{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#be185d;margin:0}
 h2.title{font:800 31px/1.2 var(--head);letter-spacing:-.025em;margin:4px 0 18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .lead{font-size:16.5px;max-width:860px;margin:0}
@@ -127,7 +127,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 36px;colo
 <div class="plot"><header><b>DAE-KAN attention (full)</b><span class="score"></span></header><canvas data-model="dae_kan_attention" role="img" aria-label="t-SNE scatter of full model embeddings"></canvas><div class="legend own"></div></div>
 </div>
 <div class="legend" id="legend"></div>
-<p class="note">Each dot is one tile. Hover for its labels, click a legend entry to isolate it. t-SNE is for display only; k-means (k = 6) runs on the full 4,096-dimensional embeddings. One seed, ten epochs.</p>
+<p class="note">Each dot is one tile. Hover for its labels, click a legend entry to isolate it. t-SNE is for display only; k-means (k = 6) runs on the full 4,096-dimensional embeddings. One seed, ten epochs.<span id="cluster-note" hidden> Cluster numbers and colours are independent in each plot.</span></p>
 </div>
 
 <section>
@@ -137,7 +137,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 36px;colo
 <div class="stats">
 <div><strong>7</strong><span>model variants from one implementation</span></div>
 <div><strong>4,536</strong><span>held-out tiles, 42 specimen keys</span></div>
-<div><strong>0.42</strong><span>treatment AMI, full model (baseline 0.34)</span></div>
+<div><strong>0.41–0.43</strong><span>treatment AMI, six variants (baseline 0.34)</span></div>
 <div><strong>1 seed</strong><span>10 epochs: scouting, not a ranking</span></div>
 </div>
 </section>
@@ -150,7 +150,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 36px;colo
 <button data-stage="all" aria-pressed="true">All</button><button data-stage="stage1" aria-pressed="false">Stage 1</button><button data-stage="bottleneck" aria-pressed="false">Bottleneck</button><button data-stage="stage2" aria-pressed="false">Stage 2</button><button data-stage="cluster" aria-pressed="false">Clustering</button>
 </div>
 <div class="scroll"><svg class="arch" viewBox="0 0 992 340" role="img" aria-label="Dual autoencoder: stage 1, attention bottleneck giving latent z, stage 2 decoder with skip connections, then k-means on z"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#475569"/></marker><marker id="r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#e11d74"/></marker></defs>
-<g data-part="stage1"><rect x="12" y="115" width="38" height="150" rx="6" fill="#e2e8f0" stroke="#64748b"/><text x="31" y="194" text-anchor="middle" font-weight="700">input</text><text class="dim" x="31" y="283" text-anchor="middle">3×128²</text>
+<g data-part="stage1"><rect x="12" y="115" width="38" height="150" rx="6" fill="#e2e8f0" stroke="#64748b"/><text x="31" y="194" text-anchor="middle" font-weight="700">in</text><text class="dim" x="31" y="283" text-anchor="middle">3×128²</text>
 <rect x="74" y="136" width="38" height="108" rx="6" fill="#bfdbfe" stroke="#475569"/><text class="dim" x="93" y="283" text-anchor="middle">384×64²</text><line x1="52" y1="190" x2="72" y2="190" stroke="#475569" marker-end="url(#a)"/>
 <rect x="136" y="152" width="38" height="76" rx="6" fill="#bfdbfe" stroke="#475569"/><text class="dim" x="155" y="283" text-anchor="middle">128×32²</text><line x1="114" y1="190" x2="134" y2="190" stroke="#475569" marker-end="url(#a)"/>
 <rect x="198" y="165" width="38" height="50" rx="6" fill="#ddd6fe" stroke="#475569"/><text x="217" y="194" text-anchor="middle" font-weight="700">KAN</text><text class="dim" x="217" y="283" text-anchor="middle">64×16²</text><line x1="176" y1="190" x2="196" y2="190" stroke="#475569" marker-end="url(#a)"/>
@@ -168,7 +168,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 36px;colo
 <rect x="756" y="152" width="38" height="76" rx="6" fill="#bbf7d0" stroke="#475569"/><text class="dim" x="775" y="283" text-anchor="middle">128×32²</text><line x1="734" y1="190" x2="754" y2="190" stroke="#475569" marker-end="url(#a)"/>
 <rect x="818" y="136" width="38" height="108" rx="6" fill="#bbf7d0" stroke="#475569"/><text class="dim" x="837" y="283" text-anchor="middle">384×64²</text><line x1="796" y1="190" x2="816" y2="190" stroke="#475569" marker-end="url(#a)"/>
 <rect x="880" y="115" width="38" height="150" rx="6" fill="#bbf7d0" stroke="#475569"/><text class="dim" x="899" y="283" text-anchor="middle">384×128²</text><line x1="858" y1="190" x2="878" y2="190" stroke="#475569" marker-end="url(#a)"/>
-<rect x="942" y="115" width="38" height="150" rx="6" fill="#e2e8f0" stroke="#64748b"/><text x="961" y="194" text-anchor="middle" font-weight="700">output</text><text class="dim" x="961" y="283" text-anchor="middle">3×128²</text><line x1="920" y1="190" x2="940" y2="190" stroke="#475569" marker-end="url(#a)"/>
+<rect x="942" y="115" width="38" height="150" rx="6" fill="#e2e8f0" stroke="#64748b"/><text x="961" y="194" text-anchor="middle" font-weight="700">out</text><text class="dim" x="961" y="283" text-anchor="middle">3×128²</text><line x1="920" y1="190" x2="940" y2="190" stroke="#475569" marker-end="url(#a)"/>
 <path d="M93 136C93-5 837-5 837 136" fill="none" stroke="#e11d74" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#r)"/><path d="M155 152C155 45 775 45 775 152" fill="none" stroke="#e11d74" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#r)"/>
 <path d="M570 298v8H918v-8" fill="none" stroke="#94a3b8"/><text x="744" y="326" text-anchor="middle" font-weight="600">Stage 2 decoder</text></g>
 </svg></div>
@@ -261,6 +261,9 @@ const score = (model, column) => SCORES[model][COLUMNS.indexOf(column)];
 
 // ---- embedding explorer ----
 const COLORS = ["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef"];
+// Treatment and diet share one scheme: warm shades for HFD, cool shades for ND.
+const TREATMENT = ["#f97316","#fbbf24","#ef4444","#fde68a","#3b82f6","#22d3ee","#a78bfa"];
+const DIET = ["#f97316","#3b82f6"];
 const data = window.EMBEDDING;
 const canvases = $$("canvas");
 let mode = "treatment_group", picked = null;
@@ -269,7 +272,7 @@ const AMI = {treatment_group: ["treat_ami","treatment AMI"], diet: ["diet_ami","
 const nice = v => String(v).replace(/_/g, " ");
 const nameOf = (m, v) => m === "magnification" ? v + "×" : nice(v);
 const codes = model => mode === "cluster" ? data.models[model].cluster : data.labels[mode];
-const colorOf = code => mode === "diet" ? [COLORS[1], COLORS[0]][code] : COLORS[code];
+const colorOf = code => ({treatment_group: TREATMENT, diet: DIET}[mode] || COLORS)[code];
 
 function draw(canvas) {
   const model = canvas.dataset.model, m = data.models[model], code = codes(model);
@@ -305,6 +308,7 @@ function chip(label, color, key) {
 
 function render() {
   const shared = $("#legend");
+  $("#cluster-note").hidden = mode !== "cluster";
   shared.replaceChildren();
   if (mode !== "cluster") data.categories[mode].forEach((v, code) =>
     shared.append(chip(nameOf(mode, v), colorOf(code), {code})));
@@ -315,7 +319,7 @@ function render() {
     if (mode === "cluster") {
       const sizes = [0,0,0,0,0,0];
       data.models[model].cluster.forEach(c => sizes[c]++);
-      sizes.forEach((n, code) => own.append(chip(`${code + 1} · ${n}`, COLORS[code], {code, model})));
+      sizes.forEach((n, code) => own.append(chip(`Cluster ${code + 1} · ${n.toLocaleString("en-US")} tiles`, COLORS[code], {code, model})));
       own.style.paddingBottom = "10px";
     } else own.style.paddingBottom = "0";
     $(".score", plot).textContent = mode === "cluster"
