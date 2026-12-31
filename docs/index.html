@@ -1,82 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>histodae</title>
-  <link rel="stylesheet" href="css/site.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>histodae: dual-autoencoder clustering for liver histopathology tiles</title>
+<meta name="description" content="Unsupervised dual-autoencoder training and clustering for liver histopathology tiles.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:#2b2b2b;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+main,header,footer{max-width:920px;margin:0 auto;padding:0 22px}
+header{text-align:center;padding-top:56px}
+h1{font-size:clamp(28px,4.6vw,42px);line-height:1.2;margin:0 0 22px;letter-spacing:-.01em;color:#161616}
+.authors{font-size:19px;margin:0}.authors span{display:inline-block;margin:0 9px}sup{font-size:12px;margin-left:1px}
+.affil{color:#666;font-size:15px;margin:10px 0 24px}
+.links a{display:inline-block;background:#2f2f2f;color:#fff;text-decoration:none;border-radius:999px;padding:9px 22px;margin:5px;font-size:15px}
+.links a:hover{background:#000}
+h2{font-size:27px;text-align:center;margin:56px 0 18px;color:#161616}h3{font-size:19px;margin:32px 0 8px}
+a{color:#1a5fb4}
+.abstract{background:#f6f7f9;margin-top:46px;padding:6px 30px 18px;border-radius:12px;text-align:justify;hyphens:auto}.abstract h2{margin-top:20px}
+figure{margin:40px 0 0}figcaption{font-size:14.5px;color:#666;margin-top:10px;text-align:center}
+.scroll{overflow-x:auto}figure svg{width:100%;min-width:720px;font:13px system-ui,sans-serif;fill:#222}svg .dim{font-size:11px;fill:#666}
+table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+th{border-top:2px solid #222;border-bottom:1px solid #222}td,th{padding:6px 10px;text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}tbody tr:last-child td{border-bottom:2px solid #222}tr.full{background:#fff6e5}
+.bar{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.bar span{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;text-align:right}.bar i{display:block;height:17px;background:#4c78a8;border-radius:3px}.bar i.base{background:#b9b9b9}.bar em{font-style:normal}
+pre{background:#f6f7f9;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.55}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+footer{color:#777;font-size:14px;text-align:center;padding-top:40px;padding-bottom:40px}
+@media(max-width:560px){.bar{grid-template-columns:112px 1fr 40px}.abstract{padding:4px 18px 12px;text-align:left}}
+</style>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="banner">
-    <div class="wrap">
-      Public library site for
-      <a href="https://github.com/rafifmalikdzaki/Histo-Research">rafifmalikdzaki/Histo-Research</a>.
-    </div>
-  </div>
-  <header class="site">
-    <div class="wrap">
-      <div class="brand">
-        <h1>histodae</h1>
-        <p>Dual-autoencoder clustering of liver histopathology tiles</p>
-      </div>
-      <nav class="site" aria-label="Site">
-        <a href="index.html" aria-current="page">Overview</a>
-        <a href="methods.html">Methods</a>
-        <a href="findings.html">Public findings</a>
-        <a href="limitations.html">Limitations</a>
-        <a href="reproduce.html">Reproduce</a>
-      </nav>
-    </div>
-  </header>
-  <main id="main" class="wrap">
-    <h2>Exploratory clustering of liver tiles</h2>
-    <p class="lede">
-      histodae trains a dual autoencoder on 128 x 128 RGB tiles and clusters the latent embeddings.
-      Public tables record agreement with filename-derived treatment, diet, and magnification labels.
-      Those labels are evaluation metadata. They are not pathology grades.
-    </p>
-    <p class="meta">Public source: Histo-Research. Code and commands are in the repository README.</p>
+<header>
+<h1>histodae: Dual-Autoencoder Clustering for Liver Histopathology Tiles</h1>
+<p class="authors"><span>Lailil Muflikhah<sup>1</sup></span><span>Dzaki Rafif Malik<sup>1</sup></span><span>Novanto Yudistira<sup>1</sup></span><span>Sri Widyarti<sup>2</sup></span><span>Sherry Arisyanti<sup>3</sup></span></p>
+<p class="affil"><sup>1</sup>Informatics Engineering, Universitas Brawijaya &nbsp; <sup>2</sup>Biology, Universitas Brawijaya &nbsp; <sup>3</sup>Institut Molekul Indonesia</p>
+<nav class="links"><a href="https://github.com/rafifmalikdzaki/Histo-Research">Code</a><a href="#results">Results</a><a href="https://github.com/rafifmalikdzaki/Histo-Research/tree/main/results">Data</a><a href="#citation">Cite</a></nav>
+</header>
+<main>
+<section class="abstract">
+<h2>Abstract</h2>
+<p><code>histodae</code> trains a two-stage convolutional autoencoder on 128&times;128 liver histopathology tiles without labels, then clusters the latent embeddings. The full model combines KAN convolution blocks with BAM attention, and six ablation variants share the same implementation. Clusters are scored against treatment, diet and magnification labels parsed from file names. In an exploratory run (one seed, ten epochs, 4,536 held-out tiles), every variant agreed with the treatment labels more than the plain baseline did (AMI 0.408&ndash;0.428 against 0.342). A single seed cannot rank the variants against each other.</p>
+</section>
 
-    <div class="grid">
-      <article class="card">
-        <span class="tag public">Public</span>
-        <h3>Scout ranking</h3>
-        <p>On one seed and ten epochs, <code>kan_only</code> had the highest treatment AMI (0.428). The full model was third (0.423). Baseline was 0.342.</p>
-      </article>
-      <article class="card">
-        <span class="tag public">Public</span>
-        <h3>Geometry</h3>
-        <p>Under pure reconstruction, internal compactness was not an architectural win. A clustering objective raised silhouette and lowered treatment AMI on the recorded full-model pair.</p>
-      </article>
-      <article class="card">
-        <span class="tag public">Public</span>
-        <h3>Acquisition</h3>
-        <p>Baseline magnification AMI (0.444) exceeded baseline treatment AMI (0.342) on the scout table. Magnification is an acquisition score.</p>
-      </article>
-      <article class="card">
-        <span class="tag public">Public</span>
-        <h3>Library</h3>
-        <p>The package trains Hepar and PanNuke tiles, loads a flat external tile folder, and includes public comparison models.</p>
-      </article>
-    </div>
+<figure id="method">
+<div class="scroll"><svg viewBox="0 0 992 340" role="img" aria-label="Dual autoencoder: stage 1, attention bottleneck giving latent z, stage 2 decoder with skip connections"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#444"/></marker><marker id="r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c0392b"/></marker></defs><rect x="12" y="115.0" width="38" height="150" rx="4" fill="#d9d9d9" stroke="#555"/><text x="31.0" y="194" text-anchor="middle" font-weight="700">input</text><text class="dim" x="31.0" y="283" text-anchor="middle">3×128²</text><rect x="74" y="136.0" width="38" height="108" rx="4" fill="#9ecae1" stroke="#555"/><text class="dim" x="93.0" y="283" text-anchor="middle">384×64²</text><line x1="52" y1="190" x2="72" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="136" y="152.0" width="38" height="76" rx="4" fill="#9ecae1" stroke="#555"/><text class="dim" x="155.0" y="283" text-anchor="middle">128×32²</text><line x1="114" y1="190" x2="134" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="198" y="165.0" width="38" height="50" rx="4" fill="#b7a4d6" stroke="#555"/><text x="217.0" y="194" text-anchor="middle" font-weight="700">KAN</text><text class="dim" x="217.0" y="283" text-anchor="middle">64×16²</text><line x1="176" y1="190" x2="196" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="260" y="152.0" width="38" height="76" rx="4" fill="#9ecae1" stroke="#555"/><text class="dim" x="279.0" y="283" text-anchor="middle">128×32²</text><line x1="238" y1="190" x2="258" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="322" y="136.0" width="38" height="108" rx="4" fill="#9ecae1" stroke="#555"/><text class="dim" x="341.0" y="283" text-anchor="middle">384×64²</text><line x1="300" y1="190" x2="320" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="384" y="152.0" width="38" height="76" rx="4" fill="#fdc57b" stroke="#555"/><text x="403.0" y="194" text-anchor="middle" font-weight="700">BAM</text><text class="dim" x="403.0" y="283" text-anchor="middle">384×32²</text><line x1="362" y1="190" x2="382" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="446" y="165.0" width="38" height="50" rx="4" fill="#e8743b" stroke="#555"/><text x="465.0" y="194" text-anchor="middle" font-weight="700">z</text><text class="dim" x="465.0" y="283" text-anchor="middle">16×16²</text><line x1="424" y1="190" x2="444" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="508" y="152.0" width="38" height="76" rx="4" fill="#fdc57b" stroke="#555"/><text class="dim" x="527.0" y="283" text-anchor="middle">128×32²</text><line x1="486" y1="190" x2="506" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="570" y="136.0" width="38" height="108" rx="4" fill="#a8d5a2" stroke="#555"/><text class="dim" x="589.0" y="283" text-anchor="middle">128×64²</text><line x1="548" y1="190" x2="568" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="632" y="152.0" width="38" height="76" rx="4" fill="#a8d5a2" stroke="#555"/><text class="dim" x="651.0" y="283" text-anchor="middle">128×32²</text><line x1="610" y1="190" x2="630" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="694" y="165.0" width="38" height="50" rx="4" fill="#b7a4d6" stroke="#555"/><text x="713.0" y="194" text-anchor="middle" font-weight="700">KAN</text><text class="dim" x="713.0" y="283" text-anchor="middle">64×16²</text><line x1="672" y1="190" x2="692" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="756" y="152.0" width="38" height="76" rx="4" fill="#a8d5a2" stroke="#555"/><text class="dim" x="775.0" y="283" text-anchor="middle">128×32²</text><line x1="734" y1="190" x2="754" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="818" y="136.0" width="38" height="108" rx="4" fill="#a8d5a2" stroke="#555"/><text class="dim" x="837.0" y="283" text-anchor="middle">384×64²</text><line x1="796" y1="190" x2="816" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="880" y="115.0" width="38" height="150" rx="4" fill="#a8d5a2" stroke="#555"/><text class="dim" x="899.0" y="283" text-anchor="middle">384×128²</text><line x1="858" y1="190" x2="878" y2="190" stroke="#444" marker-end="url(#a)"/><rect x="942" y="115.0" width="38" height="150" rx="4" fill="#d9d9d9" stroke="#555"/><text x="961.0" y="194" text-anchor="middle" font-weight="700">output</text><text class="dim" x="961.0" y="283" text-anchor="middle">3×128²</text><line x1="920" y1="190" x2="940" y2="190" stroke="#444" marker-end="url(#a)"/><path d="M93.0 136.0 C93.0 -5,837.0 -5,837.0 136.0" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#r)"/><path d="M155.0 152.0 C155.0 45,775.0 45,775.0 152.0" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#r)"/><path d="M74 298 v8 H360 v-8" fill="none" stroke="#777"/><text x="217.0" y="326" text-anchor="middle" font-weight="600">Stage 1 autoencoder</text><path d="M384 298 v8 H546 v-8" fill="none" stroke="#777"/><text x="465.0" y="326" text-anchor="middle" font-weight="600">Bottleneck</text><path d="M570 298 v8 H918 v-8" fill="none" stroke="#777"/><text x="744.0" y="326" text-anchor="middle" font-weight="600">Stage 2 decoder</text></svg></div>
+<figcaption>The full model (<code>dae_kan_attention</code>). Block labels give channels &times; spatial size. The latent map <em>z</em> (16&times;16&times;16) is what gets clustered. Dashed lines are skip connections from stage 1 to stage 2; skips inside stage 1 are not drawn.</figcaption>
+</figure>
 
-    <h3>What this site reports</h3>
-    <p>
-      These pages describe the public library, the public result tables, and the limits of those tables.
-      They are not a journal submission.
-    </p>
+<h2>Method</h2>
+<p>Training reconstructs the input tile. An optional DEC/IDEC clustering head can be switched on. Embeddings are standardised and L2-normalised before k-means (<em>k</em>&nbsp;=&nbsp;6). The split keeps tiles with the same filename-derived specimen key on one side.</p>
+<div class="scroll"><table>
+<thead><tr><th>Variant</th><th>Convolution</th><th>Bottleneck attention</th><th>Trailing BAM</th><th>Parameters</th></tr></thead>
+<tbody>
+<tr class="full"><td><code>dae_kan_attention</code></td><td>KAN</td><td>BAM</td><td>no</td><td>5,230,015</td></tr>
+<tr><td><code>baseline</code></td><td>standard</td><td>plain</td><td>no</td><td>4,897,403</td></tr>
+<tr><td><code>bam_only</code></td><td>conv + BAM</td><td>BAM</td><td>yes</td><td>4,978,846</td></tr>
+<tr><td><code>kan_only</code></td><td>KAN</td><td>none</td><td>no</td><td>5,190,502</td></tr>
+<tr><td><code>no_bam</code></td><td>KAN</td><td>gate</td><td>no</td><td>5,227,980</td></tr>
+<tr><td><code>no_kan</code></td><td>standard</td><td>BAM</td><td>no</td><td>4,788,004</td></tr>
+<tr><td><code>no_eka</code></td><td>efficient compound</td><td>BAM</td><td>no</td><td>4,796,598</td></tr>
+</tbody></table></div>
+<p>Comparison loaders cover SimCLR, BYOL, VAE, a single autoencoder, a frozen ResNet-50, DINOv2-small, Phikon and Prov-GigaPath. No ECA module is evaluated separately.</p>
 
-    <div class="note">
-      Public numbers come from <code>results/SCOUTING_SUMMARY.md</code> and the CSV files listed on the findings page.
-      Repeated training seeds are optimization replicates, not biological replicates.
-    </div>
-  </main>
-  <footer class="site">
-    <div class="wrap">
-      histodae public library.
-      <a href="https://github.com/rafifmalikdzaki/Histo-Research">Source on GitHub</a>.
-    </div>
-  </footer>
+<h2 id="results">Results</h2>
+<h3>Agreement with treatment labels (AMI)</h3>
+<div class="bar"><span>kan_only</span><div><i class="" style="width:85.7%"></i></div><em>0.428</em></div><div class="bar"><span>no_eka</span><div><i class="" style="width:84.9%"></i></div><em>0.424</em></div><div class="bar"><span>dae_kan_attention</span><div><i class="" style="width:84.7%"></i></div><em>0.423</em></div><div class="bar"><span>no_kan</span><div><i class="" style="width:83.0%"></i></div><em>0.415</em></div><div class="bar"><span>no_bam</span><div><i class="" style="width:82.3%"></i></div><em>0.412</em></div><div class="bar"><span>bam_only</span><div><i class="" style="width:81.7%"></i></div><em>0.408</em></div><div class="bar"><span>baseline</span><div><i class="base" style="width:68.5%"></i></div><em>0.342</em></div>
+<h3>Full scout table</h3>
+<div class="scroll"><table>
+<thead><tr><th>Model</th><th>Treatment AMI</th><th>Treatment ARI</th><th>Diet AMI</th><th>Magnif. AMI</th><th>Silhouette</th></tr></thead>
+<tbody><tr><td><code>kan_only</code></td><td><b>0.4283</b></td><td><b>0.3059</b></td><td><b>0.4820</b></td><td>0.4011</td><td>0.0147</td></tr><tr><td><code>no_eka</code></td><td>0.4244</td><td>0.2477</td><td>0.4669</td><td>0.4084</td><td><b>0.0376</b></td></tr><tr class=full><td><code>dae_kan_attention</code></td><td>0.4233</td><td>0.2456</td><td>0.4618</td><td>0.4211</td><td>0.0330</td></tr><tr><td><code>no_kan</code></td><td>0.4148</td><td>0.2447</td><td>0.4545</td><td>0.3624</td><td>0.0285</td></tr><tr><td><code>no_bam</code></td><td>0.4116</td><td>0.2467</td><td>0.4545</td><td>0.3977</td><td>0.0224</td></tr><tr><td><code>bam_only</code></td><td>0.4083</td><td>0.2486</td><td>0.4526</td><td>0.3838</td><td>0.0167</td></tr><tr><td><code>baseline</code></td><td>0.3423</td><td>0.1890</td><td>0.3534</td><td><b>0.4444</b></td><td>0.0354</td></tr></tbody></table></div>
+<figcaption>One seed, ten epochs, reconstruction only. Bold marks the highest value in a column. Magnification AMI measures how much clusters follow acquisition settings, so higher is not better.</figcaption>
+
+<h3>Effect of the clustering objective (full model)</h3>
+<div class="scroll"><table>
+<thead><tr><th>Setting</th><th>Silhouette &uarr;</th><th>DBI &darr;</th><th>CHI &uarr;</th><th>Xie-Beni &darr;</th><th>Treatment AMI &uarr;</th></tr></thead>
+<tbody><tr><td>Reconstruction only</td><td>0.0330</td><td>6.298</td><td>141.9</td><td>17.17</td><td><b>0.4233</b></td></tr>
+<tr><td>+ DEC/IDEC</td><td><b>0.0464</b></td><td><b>4.293</b></td><td><b>199.7</b></td><td><b>5.91</b></td><td>0.4050</td></tr></tbody></table></div>
+<p>The objective made clusters more compact and slightly lowered treatment agreement (one recorded pair).</p>
+
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Labels come from file names. Agreement can reflect tissue, preparation, imaging or naming, not only treatment. These are not pathology grades.</li>
+<li>The specimen key is not a verified animal or slide identifier.</li>
+<li>The headline table is one seed. Holm-corrected tests on the mixed multi-seed summaries found no significant differences from baseline on internal metrics.</li>
+<li>No pathologist ratings or validated morphometry are included.</li>
+</ul>
+
+<h2 id="reproduce">Reproduce</h2>
+<pre><code>git clone https://github.com/rafifmalikdzaki/Histo-Research.git
+cd Histo-Research
+uv venv &amp;&amp; source .venv/bin/activate
+uv pip install -e ".[dev]"
+
+histodae data hepar --data-path data/processed
+histodae train --model-name dae_kan_attention --dataset hepar --max-epochs 30 --batch-size 8 --seed 42
+histodae pipeline --models dae_kan_attention baseline --seeds 42 123 456 --epochs 30 --dataset hepar --k 6</code></pre>
+<p>Image data is not distributed with the repository.</p>
+
+<h2 id="citation">Citation</h2>
+<pre><code>@software{histodae,
+  title   = {histodae: dual-autoencoder clustering for liver histopathology tiles},
+  author  = {Muflikhah, Lailil and Malik, Dzaki Rafif and Yudistira, Novanto and Widyarti, Sri and Arisyanti, Sherry},
+  version = {0.1.0},
+  url     = {https://github.com/rafifmalikdzaki/Histo-Research}
+}</code></pre>
+</main>
+<footer>MIT licence &middot; <a href="https://github.com/rafifmalikdzaki/Histo-Research">Source on GitHub</a></footer>
 </body>
 </html>

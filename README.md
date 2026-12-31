@@ -321,7 +321,7 @@ Cite the software repository. Metadata is in [`CITATION.cff`](CITATION.cff).
 
 ## Scope
 
-Public result tables in `results/` support exploratory statements about reconstruction training, clustering geometry, and agreement with filename-derived metadata. Read the tables with the limits on the [project site](https://rafifmalikdzaki.github.io/Histo-Research/limitations.html).
+Public result tables in `results/` support exploratory statements about reconstruction training, clustering geometry, and agreement with filename-derived metadata. Read the tables with the limits on the [project site](https://rafifmalikdzaki.github.io/Histo-Research/#limitations).
 
 They do not establish specimen-level or animal-level independence, pathological meaning of clusters, treatment-specific tissue change, a consistent independent benefit of BAM, synergy between KAN and BAM, or superiority of the full model over every ablation.
 
