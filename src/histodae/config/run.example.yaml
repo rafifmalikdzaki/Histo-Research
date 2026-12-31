@@ -1,0 +1,32 @@
+# Example runner config. Copy and edit, then:
+#   histodae run --config path/to/run.yaml
+name: hepar-seed42
+seed: 42
+dataset: hepar
+model: dae_kan_attention
+data_root: data/processed
+output_root: outputs/runs
+stages:
+  - train
+  - extract
+  - cluster
+  - evaluate
+train:
+  max_epochs: 30
+  batch_size: 8
+  fast_mode: false
+  cluster_weight: 0.0
+  epoch_viz: dump
+extract:
+  phase: test
+  batch_size: 32
+cluster:
+  k: 6
+  methods:
+    - kmeans
+  normalize: standardize_l2
+  base_dir: auto_analysis
+evaluate:
+  baseline: baseline
+  run_tests: false
+  base_dir: outputs

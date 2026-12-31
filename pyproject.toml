@@ -1,0 +1,114 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "histodae"
+version = "0.1.0"
+description = "Unsupervised dual-autoencoder training and clustering for liver histopathology tiles"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Lailil Muflikhah" },
+    { name = "Dzaki Rafif Malik" },
+    { name = "Novanto Yudistira" },
+    { name = "Sri Widyarti" },
+    { name = "Sherry Arisyanti" },
+]
+keywords = ["histopathology", "autoencoder", "clustering", "deep-learning", "kan"]
+dependencies = [
+    "click>=8.3.0",
+    "matplotlib>=3.10.6",
+    "numba>=0.62",
+    "numpy>=1.26.4",
+    "pandas>=2.3.2",
+    "pillow>=11.0.0",
+    "pytorch-lightning>=2.5.5",
+    "pyyaml>=6.0.3",
+    "scikit-image>=0.25.2",
+    "scikit-learn>=1.7.2",
+    "scipy>=1.15",
+    "torch>=2.8.0",
+    "torchvision>=0.23.0",
+    "tqdm>=4.67.1",
+    "umap-learn>=0.5.9.post2",
+    "wandb>=0.22.1",
+]
+
+[project.urls]
+Homepage = "https://rafifmalikdzaki.github.io/Histo-Research/"
+Repository = "https://github.com/rafifmalikdzaki/Histo-Research"
+Issues = "https://github.com/rafifmalikdzaki/Histo-Research/issues"
+
+[project.optional-dependencies]
+profile = [
+    "thop>=0.1.1.post2209072238",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+    "mypy>=1.8",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[project.scripts]
+histodae = "histodae.cli:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["histodae*"]
+
+[tool.setuptools.package-data]
+histodae = ["config/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q"
+# Tests import the public namespace (`histodae.*`), not the source layout.
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["histodae"]
+
+[tool.ruff.lint.per-file-ignores]
+# Late imports are intentional here: warnings filters (and the matplotlib
+# backend selection) must run before the heavy third-party imports below them.
+"src/histodae/cli/cluster.py" = ["E402"]
+"src/histodae/cli/stats.py" = ["E402"]
+"src/histodae/cli/plots.py" = ["E402"]
+"src/histodae/cli/tables.py" = ["E402"]
+"src/histodae/cli/train.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.11"
+files = [
+    "src/histodae/interfaces.py",
+    "src/histodae/data",
+    "src/histodae/clustering",
+    "src/histodae/models",
+    "src/histodae/stats",
+    "src/histodae/io",
+    "src/histodae/training/factory.py",
+    "src/histodae/evaluation",
+    "src/histodae/runner",
+]
+ignore_missing_imports = true
+warn_unused_configs = true
+warn_redundant_casts = true
+no_implicit_optional = true
+check_untyped_defs = true
+disallow_untyped_defs = false
+show_error_codes = true

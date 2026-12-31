@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limitations · histodae</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="wrap">
+      <div class="brand">
+        <h1>histodae</h1>
+        <p>Limits of the public evidence</p>
+      </div>
+      <nav class="site" aria-label="Site">
+        <a href="index.html">Overview</a>
+        <a href="methods.html">Methods</a>
+        <a href="findings.html">Public findings</a>
+        <a href="limitations.html" aria-current="page">Limitations</a>
+        <a href="reproduce.html">Reproduce</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <h2>Limits of the public evidence</h2>
+    <p class="lede">
+      The public tables support exploratory clustering statements.
+      They do not support biological validation or specimen-level generalization.
+    </p>
+
+    <h3>Filename-derived labels</h3>
+    <p>
+      Treatment, diet, and magnification come from tile file names.
+      Two naming schemes coexist.
+      Agreement with those labels can reflect tissue, treatment, preparation, imaging, or file naming.
+      The public metadata module itself marks treatment granularity as provisional.
+    </p>
+
+    <h3>Split unit</h3>
+    <p>
+      The public split groups tiles by a filename-derived specimen key.
+      Animal and slide identifiers are not fields in the public tile names.
+      Claims should stay at the level of filename-derived source keys.
+    </p>
+
+    <h3>Scout sample size</h3>
+    <p>
+      The headline public ranking is one seed and ten epochs.
+      The scouting note asks for multi-seed runs before separating the non-baseline variants.
+    </p>
+
+    <h3>Mixed corrected summaries</h3>
+    <p>
+      The corrected summary and test CSVs mix sample sizes and seed counts.
+      Holm-corrected internal-metric tests against baseline did not remain significant.
+      Those files should not be quoted as confirmatory architecture results.
+    </p>
+
+    <h3>No pathology reader scores in the public tables</h3>
+    <p>
+      Public result files do not contain qualified pathology ratings or validated morphometry.
+      Cluster montages, if used, are exploratory displays.
+    </p>
+
+    <h3>ECA naming</h3>
+    <p>
+      Older public prose described ECA as part of the full model.
+      The current variant table has no isolated ECA stage.
+      <code>no_eka</code> is not an ECA ablation.
+    </p>
+  </main>
+  <footer class="site">
+    <div class="wrap">Public limitations of the Histo-Research tables.</div>
+  </footer>
+</body>
+</html>

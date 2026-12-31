@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Environments and tool caches
+.venv
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Data, runs, and regenerable outputs
+/data/
+/hf/
+auto_analysis/
+outputs/
+logs/
+wandb/
+checkpoints_*/
+figures/
+tables/
+results/clustering_summary_corrected.csv
+results/statistical_tests_corrected.csv

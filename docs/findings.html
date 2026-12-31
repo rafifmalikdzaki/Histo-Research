@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Public findings · histodae</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="wrap">
+      <div class="brand">
+        <h1>histodae</h1>
+        <p>Public exploratory findings</p>
+      </div>
+      <nav class="site" aria-label="Site">
+        <a href="index.html">Overview</a>
+        <a href="methods.html">Methods</a>
+        <a href="findings.html" aria-current="page">Public findings</a>
+        <a href="limitations.html">Limitations</a>
+        <a href="reproduce.html">Reproduce</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <h2>Public exploratory findings</h2>
+    <p class="lede">
+      These tables are already in the public checkout under <code>results/</code>.
+      The scout protocol is one seed, ten epochs, reconstruction-only training, 4,536 held-out tiles from 42 filename-derived specimen keys, KMeans, <code>k=6</code>, and <code>standardize_l2</code>.
+    </p>
+
+    <h3>Scout treatment agreement</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th class="num">Treatment AMI</th>
+          <th class="num">Treatment ARI</th>
+          <th class="num">Diet AMI</th>
+          <th class="num">Magnification AMI</th>
+          <th class="num">Silhouette</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>kan_only</code></td><td class="num">0.4283</td><td class="num">0.3059</td><td class="num">0.4820</td><td class="num">0.4011</td><td class="num">0.0147</td></tr>
+        <tr><td><code>no_eka</code></td><td class="num">0.4244</td><td class="num">0.2477</td><td class="num">0.4669</td><td class="num">0.4084</td><td class="num">0.0376</td></tr>
+        <tr><td><code>dae_kan_attention</code></td><td class="num">0.4233</td><td class="num">0.2456</td><td class="num">0.4618</td><td class="num">0.4211</td><td class="num">0.0330</td></tr>
+        <tr><td><code>no_kan</code></td><td class="num">0.4148</td><td class="num">0.2447</td><td class="num">0.4545</td><td class="num">0.3624</td><td class="num">0.0285</td></tr>
+        <tr><td><code>no_bam</code></td><td class="num">0.4116</td><td class="num">0.2467</td><td class="num">0.4545</td><td class="num">0.3977</td><td class="num">0.0224</td></tr>
+        <tr><td><code>bam_only</code></td><td class="num">0.4083</td><td class="num">0.2486</td><td class="num">0.4526</td><td class="num">0.3838</td><td class="num">0.0167</td></tr>
+        <tr><td><code>baseline</code></td><td class="num">0.3423</td><td class="num">0.1890</td><td class="num">0.3534</td><td class="num">0.4444</td><td class="num">0.0354</td></tr>
+      </tbody>
+      <caption>Source: <code>results/scout_raw_metrics.csv</code>. Ranked by treatment AMI as in <code>results/SCOUTING_SUMMARY.md</code>.</caption>
+    </table>
+    <p>
+      Every non-baseline variant had higher treatment AMI than <code>baseline</code> on this scout.
+      The six non-baseline values lie between 0.408 and 0.428.
+      One seed cannot separate those variants.
+      <code>kan_only</code> led treatment AMI and treatment ARI.
+      The full model did not lead the table.
+    </p>
+
+    <h3>Internal compactness</h3>
+    <p>
+      On the same scout, <code>baseline</code> silhouette was 0.0354 and <code>no_eka</code> silhouette was 0.0376.
+      The full model silhouette was 0.0330.
+      The scouting note states that internal compactness was not an architectural win under pure reconstruction.
+    </p>
+
+    <h3>Within-magnification scout</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th class="num">Treatment AMI, 20x</th>
+          <th class="num">Treatment AMI, 40x</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>baseline</code></td><td class="num">0.4778</td><td class="num">0.3989</td></tr>
+        <tr><td><code>dae_kan_attention</code></td><td class="num">0.4754</td><td class="num">0.4460</td></tr>
+        <tr><td><code>bam_only</code></td><td class="num">0.4411</td><td class="num">0.3873</td></tr>
+        <tr><td><code>kan_only</code></td><td class="num">0.4801</td><td class="num">0.4294</td></tr>
+        <tr><td><code>no_bam</code></td><td class="num">0.4757</td><td class="num">0.4059</td></tr>
+        <tr><td><code>no_kan</code></td><td class="num">0.4781</td><td class="num">0.4008</td></tr>
+        <tr><td><code>no_eka</code></td><td class="num">0.5009</td><td class="num">0.4361</td></tr>
+      </tbody>
+      <caption>Source: <code>results/scout_per_magnification.csv</code>.</caption>
+    </table>
+    <p>
+      Treatment AMI remained in a similar range inside the 20x and 40x strata.
+      That check does not remove filename-scheme confounding.
+    </p>
+
+    <h3>Later per-magnification table, full model</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Stratum</th>
+          <th class="num">Tiles</th>
+          <th class="num">k</th>
+          <th class="num">Treatment labels</th>
+          <th class="num">Treatment AMI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Pooled</td><td class="num">4,536</td><td class="num">7</td><td class="num">7</td><td class="num">0.4018</td></tr>
+        <tr><td>10x</td><td class="num">648</td><td class="num">7</td><td class="num">2</td><td class="num">0.0066</td></tr>
+        <tr><td>20x</td><td class="num">1,836</td><td class="num">6</td><td class="num">6</td><td class="num">0.4754</td></tr>
+        <tr><td>40x</td><td class="num">2,052</td><td class="num">7</td><td class="num">7</td><td class="num">0.4460</td></tr>
+      </tbody>
+      <caption>Source: <code>results/per_magnification_dae_kan.csv</code>. This table uses k=7 in the pooled row, unlike the scout k=6 tables.</caption>
+    </table>
+    <p>
+      The 10x stratum has two treatment labels. Treatment AMI there was 0.0066.
+      Report that support when quoting pooled scores.
+    </p>
+
+    <h3>Clustering objective, full model</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Setting</th>
+          <th class="num">Silhouette</th>
+          <th class="num">DBI</th>
+          <th class="num">CHI</th>
+          <th class="num">Xie-Beni</th>
+          <th class="num">Treatment AMI</th>
+          <th class="num">Treatment ARI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Reconstruction only</td><td class="num">0.0330</td><td class="num">6.298</td><td class="num">141.9</td><td class="num">17.17</td><td class="num">0.4233</td><td class="num">0.2456</td></tr>
+        <tr><td>DEC/IDEC on</td><td class="num">0.0464</td><td class="num">4.293</td><td class="num">199.7</td><td class="num">5.91</td><td class="num">0.4050</td><td class="num">0.2360</td></tr>
+      </tbody>
+      <caption>Source: <code>results/objective_ablation.csv</code>. One recorded pair.</caption>
+    </table>
+    <p>
+      Turning the clustering objective on improved the recorded internal indices and slightly lowered treatment agreement.
+    </p>
+
+    <h3>Corrected summary files</h3>
+    <p>
+      <code>results/clustering_summary_corrected.csv</code> mixes runs with different sample sizes.
+      Several rows report <code>n_samples</code> of 1,344 while scout rows used 4,536 tiles.
+      Seed coverage is incomplete for several variants.
+      <code>results/statistical_tests_corrected.csv</code> records Holm-adjusted tests of internal metrics against <code>baseline</code>.
+      After Holm correction, none of those tabulated comparisons remained significant.
+      These two files are retained as intermediate outputs. They are not a finished confirmation table.
+    </p>
+  </main>
+  <footer class="site">
+    <div class="wrap">Public tables from the Histo-Research checkout.</div>
+  </footer>
+</body>
+</html>

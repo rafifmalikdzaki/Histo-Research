@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "histodae: dual-autoencoder clustering for liver histopathology tiles"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/rafifmalikdzaki/Histo-Research"
+url: "https://rafifmalikdzaki.github.io/Histo-Research/"
+authors:
+  - family-names: Muflikhah
+    given-names: Lailil
+    affiliation: "Department of Informatics Engineering, Universitas Brawijaya"
+  - family-names: Malik
+    given-names: Dzaki Rafif
+    affiliation: "Department of Informatics Engineering, Universitas Brawijaya"
+  - family-names: Yudistira
+    given-names: Novanto
+    affiliation: "Department of Informatics Engineering, Universitas Brawijaya"
+  - family-names: Widyarti
+    given-names: Sri
+    affiliation: "Department of Biology, Universitas Brawijaya"
+  - family-names: Arisyanti
+    given-names: Sherry
+    affiliation: "Institut Molekul Indonesia"
